@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masuk — Laporan Pasang Banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon-aqq.png" />
+<style>
+  .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .auth-card { width: 100%; max-width: 420px; padding: 30px; }
+  .auth-logo { height: 42px; margin: 0 auto 10px; display: block; }
+  .auth-title { text-align: center; font-size: 20px; font-weight: 800; color: var(--brown-900); margin: 0; }
+  .auth-sub { text-align: center; font-size: 13.5px; color: var(--text-muted); margin: 4px 0 20px; }
+  .tabs { display: flex; gap: 6px; background: var(--brown-100); padding: 4px; border-radius: 12px; margin-bottom: 18px; }
+  .tab-btn { flex: 1; border: none; background: transparent; padding: 8px; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 13.5px; color: var(--text-muted); cursor: pointer; }
+  .tab-btn.active { background: var(--white); color: var(--brown-900); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .auth-btn { width: 100%; padding: 12px; font-size: 15px; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="card auth-card">
+      <img src="logo_aqiqah.png" alt="Aqiqah Nurul Hayat" class="auth-logo">
+      <h1 class="auth-title">Laporan Pasang Banner</h1>
+      <p class="auth-sub">Sistem Multi-Cabang Aqiqah Nurul Hayat</p>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin">Masuk</button>
+        <button type="button" class="tab-btn" id="tabRegister">Daftar Akun</button>
+      </div>
+
+      <div class="alert alert-error" id="errorBox"></div>
+      <div class="alert alert-success" id="successBox"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" required autocomplete="username" placeholder="Contoh: admin_kediri">
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary auth-btn" id="loginBtn">Masuk</button>
+      </form>
+
+      <form id="registerForm" style="display:none;">
+        <div class="field">
+          <label for="regBranch">Pilih Cabang</label>
+          <select id="regBranch" required>
+            <option value="">Memuat daftar cabang…</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="regUser">Username</label>
+          <input type="text" id="regUser" required minlength="3" placeholder="Huruf kecil/angka, tanpa spasi">
+        </div>
+        <div class="field">
+          <label for="regPass">Password (min. 6 karakter)</label>
+          <input type="password" id="regPass" required minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary auth-btn" id="regBtn">Daftar</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const errorBox = document.getElementById('errorBox');
+    const successBox = document.getElementById('successBox');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+
+    function showError(msg) {
+      successBox.classList.remove('show');
+      errorBox.textContent = msg;
+      errorBox.classList.add('show');
+    }
+    function showSuccess(msg) {
+      errorBox.classList.remove('show');
+      successBox.textContent = msg;
+      successBox.classList.add('show');
+    }
+    function clearAlerts() {
+      errorBox.classList.remove('show');
+      successBox.classList.remove('show');
+    }
+
+    tabLogin.addEventListener('click', () => {
+      clearAlerts();
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.style.display = 'block';
+      registerForm.style.display = 'none';
+    });
+
+    tabRegister.addEventListener('click', () => {
+      clearAlerts();
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      loginForm.style.display = 'none';
+      registerForm.style.display = 'block';
+    });
+
+    async function loadBranches() {
+      const sel = document.getElementById('regBranch');
+      try {
+        const res = await fetch(`${API_URL}?action=getBranches`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        sel.innerHTML = '';
+        data.branches.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b.kodeCabang;
+          opt.textContent = b.namaCabang;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        sel.innerHTML = '<option value="">Gagal memuat cabang</option>';
+      }
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlerts();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa…';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'login',
+            username: document.getElementById('loginUser').value.trim(),
+            password: document.getElementById('loginPass').value
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+
+        sessionStorage.setItem('token', data.token);
+        sessionStorage.setItem('username', data.username);
+        sessionStorage.setItem('role', data.role);
+        sessionStorage.setItem('kodeCabang', data.kodeCabang);
+        sessionStorage.setItem('namaCabang', data.namaCabang);
+
+        window.location.href = (data.role === 'petugas') ? 'index.html' : 'dashboard.html';
+      } catch (err) {
+        showError(err.message || 'Gagal masuk.');
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlerts();
+      const btn = document.getElementById('regBtn');
+      btn.disabled = true;
+      btn.textContent = 'Mendaftar…';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'register',
+            kodeCabang: document.getElementById('regBranch').value,
+            username: document.getElementById('regUser').value.trim(),
+            password: document.getElementById('regPass').value
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error);
+        registerForm.reset();
+        showSuccess(data.message || 'Pendaftaran berhasil. Menunggu persetujuan admin cabang.');
+      } catch (err) {
+        showError(err.message || 'Gagal mendaftar.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Daftar';
+      }
+    });
+
+    loadBranches();
+  </script>
+</body>
+</html>
