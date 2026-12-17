@@ -3,70 +3,214 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Upload Laporan — Pasang Banner</title>
+<title>Lapor Pemasangan Banner — Aqiqah Nurul Hayat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lora:ital@1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon-aqq.png" />
 <style>
-  .form-wrap { max-width: 560px; margin: 24px auto 60px; padding: 0 16px; }
-  .form-card { padding: 24px; }
-  .preview-img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-top: 10px; display: none; border: 1.5px solid var(--border); }
-  .gps-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-  .gps-info { font-size: 13px; color: var(--text-muted); }
-  .branch-pill { font-size: 12px; font-weight: 700; background: var(--brown-100); padding: 4px 10px; border-radius: 999px; color: var(--brown-900); }
+  /* Penyesuaian header agar tetap rapi di HP saat memuat cabang, username, & Keluar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .topbar-brand h4 {
+    margin: 0;
+    font-size: 14px;
+    color: var(--brown-900, #402c2b);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .user-pill {
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--brown-100, #f3ebe6);
+    color: var(--brown-900, #402c2b);
+    padding: 4px 10px;
+    border-radius: 999px;
+    max-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn-logout {
+    padding: 6px 12px;
+    font-size: 12.5px;
+    line-height: 1.2;
+  }
+
+  /* Tampilan utama sesuai index_3.html + fallback variabel untuk style.css multi-cabang */
+  .vendor-wrap { max-width: 460px; margin: 0 auto; padding: 28px 20px 60px; }
+  .intro { text-align: center; margin-bottom: 22px; }
+  .intro h1 { font-size: 21px; margin: 0 0 6px; color: var(--brown-900, #402c2b); }
+  .intro p { font-size: 15px; margin: 0; }
+  .serif-accent {
+    font-family: 'Lora', Georgia, serif;
+    font-style: italic;
+    color: var(--text-muted, #6f5b58);
+  }
+
+  .capture-zone {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    border: 2px dashed var(--brown-200, #e2d4ca);
+    background: var(--white, #ffffff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    margin-bottom: 16px;
+  }
+  .capture-zone.has-photo { border-style: solid; border-color: var(--gold, #d4a017); }
+  .capture-zone img { width: 100%; height: 100%; object-fit: cover; }
+  .capture-placeholder { text-align: center; color: var(--brown-500, #8a6a60); padding: 20px; }
+  .capture-placeholder svg { width: 52px; height: 52px; margin-bottom: 8px; }
+  .capture-placeholder p { margin: 0; font-weight: 700; font-size: 16px; color: var(--brown-700, #5c3f37); }
+  .capture-placeholder span { font-size: 13px; color: var(--text-muted, #6f5b58); }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--text-muted, #6f5b58);
+    margin-bottom: 20px;
+    min-height: 20px;
+    text-align: center;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brown-200, #e2d4ca); flex-shrink: 0; }
+  .status-dot.ready { background: var(--success, #1e7e4f); }
+  .status-dot.warn { background: var(--gold-dark, #b3830f); }
+  .status-dot.pulsing { animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  .location-detail {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text-muted, #6f5b58);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid var(--brown-200, #e2d4ca);
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin: -12px 0 18px;
+    line-height: 1.45;
+  }
+  .location-detail strong { color: var(--brown-700, #5c3f37); }
+
+  .retry-row { text-align: center; margin-bottom: 20px; }
+  .retry-row .btn { padding: 9px 20px; font-size: 14px; }
+
+  .gallery-row { text-align: center; margin-bottom: 18px; }
+  .btn-text {
+    background: none;
+    border: none;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brown-700, #5c3f37);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .btn-text:hover { opacity: 0.8; }
+
+  .submit-row .btn { width: 100%; }
+
+  .success-screen { text-align: center; padding: 48px 20px; }
+  .success-check {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: var(--success-bg, #e6f5ed); color: var(--success, #1e7e4f);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px;
+  }
+  .success-check svg { width: 34px; height: 34px; }
+  .success-meta { color: var(--text-muted, #6f5b58); font-size: 14px; margin: 4px 0 28px; }
+
+  input[type="file"] { display: none; }
 </style>
 </head>
 <body>
   <header class="topbar">
-    <img src="logo_aqiqah.png" alt="Aqiqah Nurul Hayat" class="logo">
-    <h3 id="branchTitle">Upload Laporan</h3>
-    <div class="right">
-      <span class="branch-pill" id="usernamePill"></span>
-      <button class="btn btn-outline" id="logoutBtn" style="padding:7px 14px; font-size:13px;">Keluar</button>
+    <div class="topbar-brand">
+      <img src="logo_aqiqah.png" alt="Aqiqah Nurul Hayat" class="logo">
+      <h4 id="branchTitle">Lapor Pemasangan</h4>
+    </div>
+    <div class="topbar-right">
+      <span class="user-pill" id="usernamePill" style="display:none;"></span>
+      <button type="button" class="btn btn-outline btn-logout" id="logoutBtn">Keluar</button>
     </div>
   </header>
 
-  <main class="form-wrap">
-    <div class="card form-card">
-      <h2 style="margin:0 0 4px; font-size:19px; color:var(--brown-900);">Kirim Laporan Pemasangan</h2>
-      <p style="margin:0 0 18px; font-size:13.5px; color:var(--text-muted);">Foto dan titik GPS otomatis tersimpan ke cabang akun Anda.</p>
+  <main class="vendor-wrap">
+    <div id="formView">
+      <div class="intro">
+        <h1>Lapor pemasangan banner</h1>
+        <p class="serif-accent">Foto banner yang terpasang, lalu kirim</p>
+      </div>
 
-      <div class="alert alert-error" id="errorBox"></div>
-      <div class="alert alert-success" id="successBox"></div>
-
-      <form id="reportForm">
-        <div class="field">
-          <label for="photoInput">Foto Banner</label>
-          <input type="file" id="photoInput" accept="image/*" capture="environment" required>
-          <img id="photoPreview" class="preview-img" alt="Pratinjau foto banner">
+      <div class="capture-zone" id="captureZone" role="button" tabindex="0" aria-label="Ambil foto banner">
+        <div class="capture-placeholder" id="capturePlaceholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-2h6l2 2h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
+          <p>Ambil foto banner</p>
+          <span>Ketuk untuk buka kamera</span>
         </div>
+        <img id="previewImg" alt="Pratinjau foto banner" style="display:none;">
+      </div>
+      <input type="file" id="fileInput" accept="image/*" capture="environment">
+      <input type="file" id="galleryInput" accept="image/*">
 
-        <div class="field">
-          <label>Lokasi GPS</label>
-          <div class="gps-row">
-            <button type="button" class="btn btn-outline" id="gpsBtn">📍 Ambil Lokasi GPS</button>
-            <span class="gps-info" id="gpsStatus">Belum ada koordinat.</span>
-          </div>
-          <input type="hidden" id="latInput">
-          <input type="hidden" id="lngInput">
-        </div>
+      <div class="status-row">
+        <span class="status-dot pulsing" id="statusDot"></span>
+        <span id="statusText">Mengambil lokasi…</span>
+      </div>
+      <div class="location-detail" id="locationDetail" style="display:none;"></div>
 
-        <div class="field">
-          <label for="alamatInput">Alamat (otomatis terisi dari GPS, bisa diedit)</label>
-          <textarea id="alamatInput" rows="2" placeholder="Nama jalan / desa / kecamatan"></textarea>
-        </div>
+      <div class="retry-row" id="retryLocationRow" style="display:none;">
+        <button class="btn btn-outline" id="retryLocationBtn" type="button">Coba ambil lokasi lagi</button>
+      </div>
 
-        <div class="field">
-          <label for="catatanInput">Catatan (opsional)</label>
-          <input type="text" id="catatanInput" placeholder="Contoh: Lokasi depan masjid / ukuran besar">
-        </div>
+      <div class="gallery-row">
+        <button type="button" class="btn-text" id="galleryBtn">Atau upload foto dari galeri</button>
+      </div>
 
-        <button type="submit" class="btn btn-primary" id="submitBtn" style="width:100%; padding:12px;">Kirim Laporan</button>
-      </form>
+      <div class="submit-row">
+        <button class="btn btn-primary" id="submitBtn" type="button" disabled>Kirim laporan</button>
+      </div>
+
+      <div id="errorAlert" class="alert alert-error" style="display:none; margin-top:16px;"></div>
+    </div>
+
+    <div id="successView" class="success-screen" style="display:none;">
+      <div class="success-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12l5 5L20 6"/></svg>
+      </div>
+      <h1 style="font-size:20px; margin:0 0 4px;">Laporan terkirim</h1>
+      <p class="success-meta" id="successMeta"></p>
+      <button class="btn btn-primary" id="resetBtn" type="button">Kirim laporan lain</button>
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="config.js"></script>
   <script>
     (function () {
@@ -84,8 +228,12 @@
 
       const namaCabang = sessionStorage.getItem('namaCabang') || '';
       const username = sessionStorage.getItem('username') || '';
-      document.getElementById('branchTitle').textContent = namaCabang || 'Upload Laporan';
-      document.getElementById('usernamePill').textContent = username;
+      document.getElementById('branchTitle').textContent = namaCabang || 'Lapor Pemasangan';
+      const usernamePill = document.getElementById('usernamePill');
+      if (username) {
+        usernamePill.textContent = username;
+        usernamePill.style.display = 'inline-block';
+      }
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         try {
@@ -99,89 +247,365 @@
         window.location.replace('login-petugas.html');
       });
 
-      const errorBox = document.getElementById('errorBox');
-      const successBox = document.getElementById('successBox');
+      let photoDataUrl = null;
+      let coords = null;
+      let capturedAt = null;
+      let currentAddress = '';
+      let retryAction = requestLocation;
+
+      const captureZone = document.getElementById('captureZone');
+      const capturePlaceholder = document.getElementById('capturePlaceholder');
+      const previewImg = document.getElementById('previewImg');
+      const fileInput = document.getElementById('fileInput');
+      const galleryInput = document.getElementById('galleryInput');
+      const galleryBtn = document.getElementById('galleryBtn');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const locationDetail = document.getElementById('locationDetail');
+      const submitBtn = document.getElementById('submitBtn');
+      const errorAlert = document.getElementById('errorAlert');
+      const formView = document.getElementById('formView');
+      const successView = document.getElementById('successView');
+      const successMeta = document.getElementById('successMeta');
+      const resetBtn = document.getElementById('resetBtn');
+      const retryLocationRow = document.getElementById('retryLocationRow');
+      const retryLocationBtn = document.getElementById('retryLocationBtn');
+
+      captureZone.addEventListener('click', () => fileInput.click());
+      captureZone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+      galleryBtn.addEventListener('click', () => galleryInput.click());
+
       function showError(msg) {
-        successBox.classList.remove('show');
-        errorBox.textContent = msg;
-        errorBox.classList.add('show');
-      }
-      function showSuccess(msg) {
-        errorBox.classList.remove('show');
-        successBox.textContent = msg;
-        successBox.classList.add('show');
+        errorAlert.textContent = msg;
+        errorAlert.style.display = 'block';
+        errorAlert.classList.add('show');
       }
 
-      let compressedBase64 = '';
-      document.getElementById('photoInput').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        const preview = document.getElementById('photoPreview');
-        if (!file) {
-          compressedBase64 = '';
-          preview.style.display = 'none';
-          return;
+      function hideError() {
+        errorAlert.style.display = 'none';
+        errorAlert.classList.remove('show');
+      }
+
+      async function showLocationDetail(lat, lng) {
+        currentAddress = '';
+        locationDetail.style.display = 'block';
+        locationDetail.innerHTML = `
+          <div><strong>Koordinat:</strong> ${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}</div>
+          <div id="addressLine"><strong>Alamat:</strong> <span id="addressText">Memuat alamat…</span></div>
+        `;
+
+        try {
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`);
+          const data = await res.json();
+          const addressText = document.getElementById('addressText');
+          if (!addressText) return;
+
+          if (data && data.display_name) {
+            const alamatSingkat = data.display_name.replace(/,\s*Indonesia$/i, '');
+            currentAddress = alamatSingkat;
+            addressText.textContent = alamatSingkat;
+          } else {
+            addressText.textContent = 'Alamat tidak ditemukan';
+          }
+        } catch (e) {
+          const addressText = document.getElementById('addressText');
+          if (addressText) {
+            addressText.textContent = 'Gagal memuat alamat';
+          }
         }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            const maxW = 1280;
-            const scale = img.width > maxW ? maxW / img.width : 1;
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
-            preview.src = compressedBase64;
-            preview.style.display = 'block';
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
+      }
+
+      function hideLocationDetail() {
+        currentAddress = '';
+        locationDetail.style.display = 'none';
+        locationDetail.innerHTML = '';
+      }
+
+      async function applySelectedPhoto(file) {
+        photoDataUrl = await compressImage(file);
+        previewImg.src = photoDataUrl;
+        previewImg.style.display = 'block';
+        capturePlaceholder.style.display = 'none';
+        captureZone.classList.add('has-photo');
+        updateSubmitState();
+      }
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files[0];
+        if (!file) return;
+        capturedAt = null;
+        await applySelectedPhoto(file);
+        requestLocation();
       });
 
-      document.getElementById('gpsBtn').addEventListener('click', () => {
-        const status = document.getElementById('gpsStatus');
+      galleryInput.addEventListener('change', async () => {
+        const file = galleryInput.files[0];
+        if (!file) return;
+        await applySelectedPhoto(file);
+        await extractLocationFromExif(file);
+      });
+
+      function compressImage(file, maxWidth = 1280, quality = 0.75) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width, h = img.height;
+              if (w > maxWidth) { h = Math.round(h * (maxWidth / w)); w = maxWidth; }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function requestLocation() {
+        coords = null;
+        hideLocationDetail();
+        updateSubmitState();
+        retryLocationRow.style.display = 'none';
+        statusDot.className = 'status-dot pulsing';
+        statusText.textContent = 'Mengambil lokasi…';
+
         if (!navigator.geolocation) {
-          status.textContent = 'Browser tidak mendukung GPS.';
+          statusDot.classList.remove('pulsing');
+          statusDot.classList.add('warn');
+          statusText.textContent = 'Perangkat tidak mendukung lokasi otomatis — laporan tidak bisa dikirim';
           return;
         }
-        status.textContent = 'Mencari koordinat…';
         navigator.geolocation.getCurrentPosition(
-          async (pos) => {
-            const lat = pos.coords.latitude.toFixed(6);
-            const lng = pos.coords.longitude.toFixed(6);
-            document.getElementById('latInput').value = lat;
-            document.getElementById('lngInput').value = lng;
-            status.textContent = `${lat}, ${lng} (±${Math.round(pos.coords.accuracy)} m)`;
-            try {
-              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`);
-              const data = await res.json();
-              if (data && data.display_name && !document.getElementById('alamatInput').value) {
-                document.getElementById('alamatInput').value = data.display_name
-                  .replace(/,\s*Jawa,\s*Indonesia$/i, '')
-                  .replace(/,\s*Indonesia$/i, '');
-              }
-            } catch (e) {}
+          (pos) => {
+            coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            statusDot.classList.remove('pulsing');
+            statusDot.classList.add('ready');
+            statusText.textContent = 'Lokasi ditemukan';
+            showLocationDetail(coords.lat, coords.lng);
+            updateSubmitState();
           },
-          (err) => { status.textContent = 'Gagal membaca GPS: ' + err.message; },
+          () => {
+            statusDot.classList.remove('pulsing');
+            statusDot.classList.add('warn');
+            statusText.textContent = 'Lokasi tidak ditemukan — laporan tidak bisa dikirim tanpa lokasi';
+            retryAction = requestLocation;
+            retryLocationBtn.textContent = 'Coba ambil lokasi lagi';
+            retryLocationRow.style.display = 'block';
+            updateSubmitState();
+          },
           { enableHighAccuracy: true, timeout: 15000 }
         );
-      });
+      }
 
-      document.getElementById('reportForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        errorBox.classList.remove('show');
-        successBox.classList.remove('show');
+      async function extractLocationFromExif(file) {
+        coords = null;
+        capturedAt = null;
+        hideLocationDetail();
+        retryLocationRow.style.display = 'none';
+        statusDot.className = 'status-dot pulsing';
+        statusText.textContent = 'Membaca lokasi dari foto…';
+        updateSubmitState();
 
-        const lat = document.getElementById('latInput').value;
-        const lng = document.getElementById('lngInput').value;
-        if (!compressedBase64) return showError('Pilih atau ambil foto banner terlebih dahulu.');
-        if (!lat || !lng) return showError('Klik "Ambil Lokasi GPS" terlebih dahulu.');
+        if (typeof exifr === 'undefined') {
+          statusDot.classList.remove('pulsing');
+          statusDot.classList.add('warn');
+          statusText.textContent = 'Gagal memuat pembaca lokasi foto — gunakan "Ambil foto banner" sebagai gantinya';
+          updateSubmitState();
+          return;
+        }
 
-        const btn = document.getElementById('submitBtn');
-        btn.disabled = true;
-        btn.textContent = 'Mengunggah…';
+        let gpsFound = false;
+        try {
+          const gps = await exifr.gps(file);
+          if (gps && Number.isFinite(gps.latitude) && Number.isFinite(gps.longitude)) {
+            coords = { lat: gps.latitude, lng: gps.longitude };
+            gpsFound = true;
+          }
+        } catch (e) { /* lanjut ke OCR jika metadata GPS tidak tersedia */ }
+
+        let locationSource = 'EXIF';
+        let ocrResult = null;
+        statusDot.className = 'status-dot pulsing';
+        statusText.textContent = 'Membaca tulisan foto… menyiapkan OCR';
+        await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 30)));
+
+        try {
+          ocrResult = await extractPhotoText(file);
+          if (!gpsFound && ocrResult && ocrResult.coords) {
+            coords = ocrResult.coords;
+            gpsFound = true;
+            locationSource = 'teks koordinat pada foto (OCR)';
+          }
+          if (!capturedAt && ocrResult && ocrResult.capturedAt) {
+            capturedAt = ocrResult.capturedAt;
+          }
+        } catch (e) {
+          console.warn('OCR foto gagal:', e);
+          const ocrErrorMessage = (e && e.message && e.message.includes('Pustaka OCR'))
+            ? 'OCR tidak termuat. Periksa koneksi internet/CDN lalu muat ulang halaman.'
+            : `OCR gagal dijalankan: ${(e && e.message) ? e.message : 'kesalahan tidak diketahui'}`;
+          statusText.textContent = ocrErrorMessage;
+        }
+
+        if (gpsFound) {
+          statusDot.classList.remove('pulsing');
+          statusDot.classList.add('ready');
+          statusText.textContent = locationSource === 'EXIF'
+            ? 'Lokasi dari metadata foto ditemukan'
+            : 'Koordinat terbaca dari tulisan foto (OCR)';
+          showLocationDetail(coords.lat, coords.lng);
+        } else {
+          statusDot.classList.remove('pulsing');
+          statusDot.classList.add('warn');
+          if (!statusText.textContent.startsWith('OCR gagal') && !statusText.textContent.startsWith('OCR tidak termuat')) {
+            statusText.textContent = 'OCR selesai, tetapi koordinat belum terbaca. Pastikan tulisan GPS terlihat jelas, lalu coba lagi.';
+          }
+          retryAction = () => galleryInput.click();
+          retryLocationBtn.textContent = 'Pilih foto lain dari galeri';
+          retryLocationRow.style.display = 'block';
+        }
+
+        try {
+          const exifData = await exifr.parse(file, ['DateTimeOriginal']);
+          if (exifData && exifData.DateTimeOriginal instanceof Date) capturedAt = exifData.DateTimeOriginal;
+        } catch (e) { /* tanggal akan dicoba dari OCR jika belum tersedia */ }
+
+        updateSubmitState();
+      }
+
+      async function extractPhotoText(file) {
+        if (typeof Tesseract === 'undefined') {
+          throw new Error('Pustaka OCR tidak termuat. Periksa koneksi internet/CDN.');
+        }
+
+        let imageUrl = photoDataUrl;
+        if (!imageUrl) {
+          imageUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('File foto tidak dapat dibaca. Coba pilih foto dari penyimpanan internal.'));
+            reader.readAsDataURL(file);
+          });
+        }
+        const image = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error('Gambar tidak dapat dibuka untuk OCR.'));
+          img.src = imageUrl;
+        });
+
+        // Prioritaskan area KIRI BAWAH tempat informasi Work Report & Koordinat berada
+        const cropSpecs = [
+          { x: 0, y: 0.60, w: 0.72, h: 0.40, label: 'kiri bawah' },
+          { x: 0, y: 0.50, w: 0.85, h: 0.50, label: 'kiri bawah lebih luas' },
+          { x: 0, y: 0.55, w: 1, h: 0.45, label: 'seluruh bagian bawah' }
+        ];
+        const makeCrop = (spec) => {
+          const sx = Math.floor(image.width * (spec.x || 0));
+          const sy = Math.floor(image.height * spec.y);
+          const sw = Math.max(1, Math.floor(image.width * spec.w));
+          const sh = Math.max(1, Math.floor(image.height * spec.h));
+          const scale = Math.min(1, 1500 / sw);
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(sw * scale));
+          canvas.height = Math.max(1, Math.round(sh * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Browser tidak dapat menyiapkan gambar untuk OCR.');
+          ctx.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const pixels = imageData.data;
+          for (let i = 0; i < pixels.length; i += 4) {
+            const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+            const enhanced = gray < 95 ? gray * 0.65 : Math.min(255, 95 + (gray - 95) * 1.25);
+            pixels[i] = pixels[i + 1] = pixels[i + 2] = enhanced;
+          }
+          ctx.putImageData(imageData, 0, 0);
+          return canvas;
+        };
+
+        const parseCoordinates = (rawText) => {
+          const text = String(rawText || '').replace(/[−–—]/g, '-').replace(/[Oo]/g, '0').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ');
+          const patterns = [
+            /(-?\d{1,2})\s*[,\.]\s*(\d{4,})\s*[,;]\s*(\d{2,3})\s*[,\.]\s*(\d{4,})/,
+            /(-?\d{1,2})\s*[,\.]\s*(\d{4,})\s+(\d{2,3})\s*[,\.]\s*(\d{4,})/,
+            /(-?\d{1,2}[,.]\d{4,})\s*[,; ]+\s*(\d{2,3}[,.]\d{4,})/,
+            /lat(?:itude)?\s*[:=]?\s*(-?\d{1,2}[,.]\d{4,}).{0,35}?lon(?:gitude)?\s*[:=]?\s*(\d{2,3}[,.]\d{4,})/i
+          ];
+          for (const pattern of patterns) {
+            const m = text.match(pattern);
+            if (!m) continue;
+            let lat, lng;
+            if (m.length === 5) { lat = Number(`${m[1]}.${m[2]}`); lng = Number(`${m[3]}.${m[4]}`); }
+            else { lat = Number(m[1].replace(',', '.')); lng = Number(m[2].replace(',', '.')); }
+            if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && (lat !== 0 || lng !== 0)) return { lat, lng };
+          }
+          return null;
+        };
+
+        const parsePhotoDateTime = (rawText) => {
+          let text = String(rawText || '').replace(/[|]/g, '1').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+          const months = { jan:0, januari:0, feb:1, februari:1, mar:2, maret:2, apr:3, april:3, mei:4, may:4, jun:5, juni:5, jul:6, juli:6, agu:7, ags:7, agustus:7, aug:7, sep:8, sept:8, september:8, okt:9, oktober:9, nov:10, november:10, des:11, desember:11, dec:11 };
+          const monthNames = Object.keys(months).join('|');
+          const re = new RegExp('\\b(\\d{1,2})\\s+(' + monthNames + ')\\s+(20\\d{2})\\s+(\\d{1,2})[.:](\\d{2})(?:[.:](\\d{2}))?\\b', 'i');
+          let m = text.match(re);
+          if (m) {
+            const day = Number(m[1]), month = months[m[2].toLowerCase()], year = Number(m[3]);
+            const hour = Number(m[4]), minute = Number(m[5]), second = Number(m[6] || 0);
+            if (day >= 1 && day <= 31 && hour <= 23 && minute <= 59 && second <= 59) {
+              const date = new Date(year, month, day, hour, minute, second);
+              if (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day) return date;
+            }
+          }
+          m = text.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})\s+(\d{1,2})[.:](\d{2})(?:[.:](\d{2}))?\b/);
+          if (m) {
+            const day = +m[1], month = +m[2] - 1, year = +m[3], hour = +m[4], minute = +m[5], second = +(m[6] || 0);
+            if (month >= 0 && month <= 11 && day >= 1 && day <= 31 && hour <= 23 && minute <= 59 && second <= 59) {
+              const date = new Date(year, month, day, hour, minute, second);
+              if (date.getFullYear() === year && date.getMonth() === month && date.getDate() === day) return date;
+            }
+          }
+          return null;
+        };
+
+        let foundCoords = null;
+        let foundDate = null;
+        let lastText = '';
+        for (let cropIndex = 0; cropIndex < cropSpecs.length; cropIndex++) {
+          const spec = cropSpecs[cropIndex];
+          statusText.textContent = `Membaca tulisan foto… ${spec.label} (${cropIndex + 1}/${cropSpecs.length})`;
+          await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 20)));
+          const canvas = makeCrop(spec);
+          const result = await Tesseract.recognize(canvas, 'eng', {
+            logger: (m) => {
+              if (m.status === 'recognizing text' && m.progress) statusText.textContent = `Membaca tulisan foto… ${Math.round(m.progress * 100)}%`;
+            },
+            tessedit_pageseg_mode: '11',
+            preserve_interword_spaces: '1',
+            tessedit_char_whitelist: '0123456789.,:/-°mMabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+          });
+          lastText = (result && result.data && result.data.text) || '';
+          if (!foundCoords) foundCoords = parseCoordinates(lastText);
+          if (!foundDate) foundDate = parsePhotoDateTime(lastText);
+          if (foundCoords && foundDate) break;
+        }
+        console.warn('Hasil OCR foto:', lastText, { coords: foundCoords, capturedAt: foundDate });
+        return { coords: foundCoords, capturedAt: foundDate };
+      }
+
+      function updateSubmitState() {
+        submitBtn.disabled = !(photoDataUrl && coords);
+      }
+
+      submitBtn.addEventListener('click', async () => {
+        hideError();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Mengirim…';
         try {
           const res = await fetch(API_URL, {
             method: 'POST',
@@ -189,12 +613,13 @@
             body: JSON.stringify({
               action: 'submitReport',
               token,
-              latitude: lat,
-              longitude: lng,
-              alamat: document.getElementById('alamatInput').value.trim(),
-              catatan: document.getElementById('catatanInput').value.trim(),
-              fotoBase64: compressedBase64,
-              mimeType: 'image/jpeg'
+              photoBase64: photoDataUrl,
+              fotoBase64: photoDataUrl,
+              mimeType: 'image/jpeg',
+              latitude: coords ? coords.lat : '',
+              longitude: coords ? coords.lng : '',
+              alamat: currentAddress,
+              capturedAt: capturedAt ? capturedAt.toISOString() : ''
             })
           });
           const data = await res.json();
@@ -204,23 +629,44 @@
               window.location.replace('login-petugas.html');
               return;
             }
-            throw new Error(data.error || 'Gagal mengirim laporan.');
+            throw new Error(data.error || 'Gagal mengirim laporan');
           }
 
-          document.getElementById('reportForm').reset();
-          document.getElementById('photoPreview').style.display = 'none';
-          document.getElementById('gpsStatus').textContent = 'Belum ada koordinat.';
-          document.getElementById('latInput').value = '';
-          document.getElementById('lngInput').value = '';
-          compressedBase64 = '';
-          showSuccess('Laporan berhasil dikirim!');
+          const waktu = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' });
+          successMeta.textContent = namaCabang ? `${namaCabang} — ${waktu}` : waktu;
+          formView.style.display = 'none';
+          successView.style.display = 'block';
         } catch (err) {
-          showError(err.message || 'Gagal mengirim laporan.');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Kirim Laporan';
+          showError('Gagal mengirim: ' + err.message + '. Periksa koneksi internet lalu coba lagi.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Kirim laporan';
         }
       });
+
+      resetBtn.addEventListener('click', () => {
+        hideError();
+        photoDataUrl = null;
+        coords = null;
+        capturedAt = null;
+        hideLocationDetail();
+        previewImg.style.display = 'none';
+        previewImg.src = '';
+        capturePlaceholder.style.display = 'block';
+        captureZone.classList.remove('has-photo');
+        fileInput.value = '';
+        galleryInput.value = '';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Kirim laporan';
+        statusDot.className = 'status-dot pulsing';
+        statusText.textContent = 'Mengambil lokasi…';
+        successView.style.display = 'none';
+        formView.style.display = 'block';
+        requestLocation();
+      });
+
+      retryLocationBtn.addEventListener('click', () => retryAction());
+
+      requestLocation();
     })();
   </script>
 </body>
