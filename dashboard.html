@@ -3,291 +3,218 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard Admin — Aqiqah Nurul Hayat</title>
+<title>Dashboard Admin — Pasang Banner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Lora:ital@1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon-aqq.png" />
 <style>
-  .dash-wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
-  .topbar .username { font-size: 13.5px; color: var(--text-muted); font-weight: 700; }
+  .dash-wrap { max-width: 1180px; margin: 22px auto 72px; padding: 0 18px; }
+  .pill {
+    font-size: 12px; font-weight: 700; background: var(--brown-100);
+    padding: 5px 11px; border-radius: 999px; color: var(--brown-900); white-space: nowrap;
+  }
+  .pill-role { background: #fef3c7; color: #92400e; }
 
-  .hero-card { padding: 26px 30px; margin-bottom: 8px; display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
-  .hero-ring { position: relative; width: 104px; height: 104px; flex-shrink: 0; }
+  .hero-card { padding: 24px 28px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .hero-ring { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
   .hero-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .hero-ring circle { fill: none; stroke-width: 10; }
   .hero-ring .bg { stroke: var(--brown-100); }
-  .hero-ring .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
-  .hero-ring .pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; }
-  .hero-text .big { font-size: 30px; font-weight: 800; line-height: 1.15; }
-  .hero-text .big .of { font-size: 16px; font-weight: 700; color: var(--text-muted); }
-  .hero-text .label { color: var(--text-muted); font-size: 14px; margin-top: 2px; }
+  .hero-ring .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+  .hero-ring .pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; color: var(--brown-900); }
+  .hero-text .big { font-size: 28px; font-weight: 800; line-height: 1.15; color: var(--brown-900); }
+  .hero-text .big .of { font-size: 15px; font-weight: 700; color: var(--text-muted); }
+  .hero-text .label { color: var(--text-muted); font-size: 13.5px; margin-top: 2px; }
   .hero-fee { margin-left: auto; text-align: right; }
-  .fee-amount { font-size: 22px; font-weight: 800; color: var(--brown-900); line-height: 1.15; }
+  .fee-amount { font-size: 23px; font-weight: 800; color: var(--brown-900); line-height: 1.15; }
   .fee-label { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
-  .badge-verified, .badge-verified-large, .badge-verified-custom, .badge-unverified {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-    font-size: 12px; font-weight: 700; white-space: nowrap;
-  }
-  .badge-verified { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-  .badge-verified-large { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-  .badge-verified-custom { background: #f3e8ff; color: #6b21a8; border: 1px solid #ddd6fe; }
-  .badge-unverified { background: var(--brown-100); color: var(--text-muted); }
-  .badge-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-
-  .action-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
-  .fee-select {
-    padding: 6px 8px; font-size: 12px; font-weight: 700; font-family: inherit;
-    border-radius: 8px; border: 1.5px solid var(--border); background: var(--white);
-    color: var(--brown-900); cursor: pointer;
-  }
-  .custom-fee-input {
-    width: 100px; padding: 6px 8px; font-size: 12px; font-weight: 700; font-family: inherit;
-    border-radius: 8px; border: 1.5px solid #a78bfa; background: var(--white); color: var(--brown-900);
-  }
-  .verify-btn { padding: 7px 14px; font-size: 13px; white-space: nowrap; }
-  .btn-text-danger { background: none; border: none; color: var(--danger); padding: 8px 4px; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; font-size: 13.5px; font-family: inherit; cursor: pointer; }
-  .warn-nearby { font-size: 11px; color: var(--danger); margin-top: 4px; max-width: 170px; }
-  .num-cell { text-align: center; font-weight: 700; color: var(--text-muted); width: 38px; white-space: nowrap; }
-  .branch-tag { font-size: 11.5px; font-weight: 700; background: var(--brown-100); color: var(--brown-900); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
-  .coord-cell { white-space: nowrap; }
-  .addr-cell { min-width: 185px; max-width: 260px; font-size: 13px; line-height: 1.4; color: var(--text); white-space: normal; }
-  .addr-loading { color: var(--text-muted); font-style: italic; font-size: 12px; }
-  .map-link { display: block; margin-top: 4px; padding: 2px 0; background: none; border: none; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--brown-900); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .map-link:hover { color: var(--gold-dark); }
-  .map-popup { font-family: 'Nunito', -apple-system, sans-serif; text-align: center; }
-  .map-popup-time { font-size: 13px; font-weight: 700; color: var(--text); }
-  .map-popup-price { font-size: 11.5px; font-weight: 800; margin-top: 4px; }
-  .map-popup-btn { margin-top: 8px; padding: 6px 14px; font-size: 13px; }
-
-  .map-legend {
-    display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; padding-top: 10px;
-    border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-muted);
-  }
-  .legend-item { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-  .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
-
-  .filtered-fee-row { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; }
-  .filtered-fee-row strong { color: var(--brown-900); font-size: 15px; }
-
-  .section-title { font-size: 16px; font-weight: 800; margin: 26px 0 12px; }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; }
+  .section-title { font-size: 16px; font-weight: 800; margin: 0; color: var(--brown-900); }
   .panel { padding: 18px; }
-  #map { height: 340px; border-radius: 10px; }
+
+  #map { height: 360px; border-radius: 12px; border: 1px solid var(--border); }
+  .map-legend {
+    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px;
+    font-size: 12.5px; font-weight: 700; color: var(--text-muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
   .filter-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 14px; }
-  .filter-row .field { margin-bottom: 0; width: auto; }
+  .filter-row .field { margin-bottom: 0; min-width: 150px; }
   .filter-row .field label { margin-bottom: 4px; }
-  .filter-row input, .filter-row select { width: auto; min-width: 140px; padding: 9px 12px; }
+  .filtered-fee-row { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; }
+  .filtered-fee-row strong { color: var(--brown-900); font-size: 15px; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { text-align: left; padding: 10px 8px; color: var(--text-muted); font-size: 12px; font-weight: 700; border-bottom: 1.5px solid var(--border); white-space: nowrap; }
-  td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  td.thumb img { width: 44px; height: 44px; object-fit: cover; border-radius: 8px; display: block; background: var(--brown-100); cursor: pointer; }
   .table-scroll { overflow-x: auto; }
-  .empty-state { text-align: center; padding: 32px 12px; color: var(--text-muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left; padding: 10px 8px; color: var(--text-muted); font-size: 12px;
+    font-weight: 800; border-bottom: 1.5px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  td.thumb img {
+    width: 48px; height: 48px; object-fit: cover; border-radius: 8px;
+    display: block; background: var(--brown-100); cursor: pointer; border: 1px solid var(--border);
+  }
+  .coord-cell { white-space: nowrap; font-size: 12.5px; }
+  .alamat-cell { min-width: 165px; max-width: 240px; font-size: 12.5px; color: var(--text); }
+  .catatan-cell { min-width: 120px; max-width: 180px; font-size: 12.5px; color: var(--text-muted); }
+  .map-link {
+    display: inline-block; margin-top: 4px; margin-right: 8px; padding: 0; background: none; border: none;
+    font-family: inherit; font-size: 12px; font-weight: 700; color: var(--brown-900);
+    text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+  }
+  .warn-nearby { font-size: 11px; font-weight: 700; color: var(--danger); margin-top: 4px; }
 
-  .pending-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+  .badge-status {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+    border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .badge-unverified { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+  .badge-standar    { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+  .badge-besar      { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .badge-custom     { background: #f3e8ff; color: #6b21a8; border: 1px solid #d8b4fe; }
+  .verified-meta    { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  .action-stack { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
+  .action-stack select, .action-stack input[type="number"] {
+    padding: 6px 8px; border-radius: 8px; border: 1.5px solid var(--border);
+    font-family: inherit; font-size: 12.5px; background: var(--white); color: var(--text);
+  }
+  .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+  .btn-text-danger {
+    background: none; border: none; color: var(--danger); font-family: inherit;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 6px;
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+
+  .empty-state { text-align: center; padding: 36px 12px; color: var(--text-muted); font-size: 14px; }
+
+  .pending-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 2px; border-bottom: 1px solid var(--border);
+  }
   .pending-row:last-child { border-bottom: none; }
-  .pending-actions { display: flex; align-items: center; gap: 8px; }
+  .pending-info strong { font-size: 14px; color: var(--brown-900); }
+  .pending-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
+  /* Popup Leaflet */
+  .map-popup { font-family: 'Nunito', -apple-system, sans-serif; text-align: center; min-width: 170px; }
+  .map-popup-title { font-size: 13px; font-weight: 800; color: var(--brown-900); }
+  .map-popup-meta { font-size: 12px; color: var(--text-muted); margin: 4px 0; }
+  .map-popup-btn { margin-top: 6px; padding: 5px 12px; font-size: 12px; }
+
+  /* Modal Foto */
   .photo-modal {
-    display: none; position: fixed; inset: 0; background: rgba(20, 12, 8, 0.85);
-    z-index: 2000; align-items: center; justify-content: center; padding: 24px;
+    display: none; position: fixed; inset: 0; background: rgba(20, 12, 8, 0.86);
+    z-index: 2000; align-items: center; justify-content: center; padding: 20px;
   }
   .photo-modal.open { display: flex; }
   .photo-modal-inner { display: flex; flex-direction: column; align-items: center; max-width: 100%; max-height: 100%; }
-  .photo-modal-inner img { max-width: 100%; max-height: calc(100vh - 120px); border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,0.5); display: block; }
-  .photo-modal-caption { color: rgba(255,255,255,0.85); text-align: center; margin-top: 14px; font-size: 14px; }
+  .photo-modal-inner img { max-width: 100%; max-height: calc(100vh - 130px); border-radius: 10px; box-shadow: 0 8px 36px rgba(0,0,0,0.5); display: block; }
+  .photo-modal-caption { color: rgba(255,255,255,0.9); text-align: center; margin-top: 12px; font-size: 13.5px; max-width: 680px; }
   .photo-modal-close {
-    position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%;
-    background: rgba(255,255,255,0.12); border: none; color: #fff; font-size: 18px; cursor: pointer;
+    position: absolute; top: 18px; right: 18px; width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,0.16); border: none; color: #fff; font-size: 20px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
 
-  .settings-overlay {
+  /* Modal Pengaturan */
+  .modal-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(20, 12, 8, 0.55);
-    z-index: 1500; align-items: center; justify-content: center; padding: 20px;
+    z-index: 1500; align-items: center; justify-content: center; padding: 18px;
   }
-  .settings-overlay.open { display: flex; }
-  .settings-modal { width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 24px; position: relative; }
-  .settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .settings-head h3 { margin: 0; font-size: 18px; color: var(--brown-900); }
-  .settings-tabs { display: flex; gap: 6px; background: var(--brown-100); padding: 4px; border-radius: 10px; margin-bottom: 16px; }
-  .settings-tab { flex: 1; border: none; background: transparent; padding: 7px 10px; border-radius: 8px; font-family: inherit; font-size: 12.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
-  .settings-tab.active { background: var(--white); color: var(--brown-900); }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 22px 24px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .modal-head h3 { margin: 0; font-size: 17px; color: var(--brown-900); }
+  .modal-close { background: none; border: none; font-size: 22px; color: var(--text-muted); cursor: pointer; line-height: 1; }
+  .modal-tabs { display: flex; gap: 6px; background: var(--brown-100); padding: 4px; border-radius: 999px; margin-bottom: 18px; flex-wrap: wrap; }
+  .modal-tab {
+    flex: 1; border: none; background: none; padding: 8px 10px; border-radius: 999px;
+    font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; white-space: nowrap;
+  }
+  .modal-tab.active { background: var(--white); color: var(--brown-900); box-shadow: 0 1px 3px rgba(64,44,43,0.12); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  @media (max-width: 640px) {
-    .hero-card { padding: 20px; }
-    .hero-text .big { font-size: 26px; }
-    .two-col { grid-template-columns: 1fr; }
+  @media (max-width: 680px) {
+    .hero-card { padding: 18px; }
+    .hero-fee { margin-left: 0; text-align: left; width: 100%; }
+    .grid-2 { grid-template-columns: 1fr; }
+    .topbar { padding: 10px 14px; }
   }
 </style>
 </head>
 <body>
-  <!-- Modal Foto -->
-  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true" aria-label="Foto banner ukuran penuh">
-    <button class="photo-modal-close" id="photoModalClose" type="button" aria-label="Tutup">✕</button>
-    <div class="photo-modal-inner">
-      <img id="photoModalImg" src="" alt="Foto banner ukuran penuh">
-      <div class="photo-modal-caption" id="photoModalCaption"></div>
-    </div>
-  </div>
-
-  <!-- Modal Pengaturan Harga, Cabang & Password -->
-  <div class="settings-overlay" id="settingsOverlay">
-    <div class="card settings-modal">
-      <div class="settings-head">
-        <h3>Pengaturan</h3>
-        <button type="button" class="btn btn-outline" id="closeSettingsBtn" style="padding:4px 10px;">✕</button>
-      </div>
-      <div class="settings-tabs">
-        <button type="button" class="settings-tab active" data-tab="price">Harga & Target</button>
-        <button type="button" class="settings-tab" data-tab="branch" id="tabAddBranch" style="display:none;">+ Tambah Cabang</button>
-        <button type="button" class="settings-tab" data-tab="password">Ganti Password</button>
-      </div>
-
-      <div class="alert alert-error" id="settingsErr"></div>
-      <div class="alert alert-success" id="settingsOk"></div>
-
-      <!-- Tab Harga & Target -->
-      <form id="priceSettingsForm">
-        <div class="field" id="setBranchWrap" style="display:none;">
-          <label for="setBranchSelect">Pilih Cabang</label>
-          <select id="setBranchSelect"></select>
-        </div>
-        <div class="two-col">
-          <div class="field">
-            <label for="setHargaStandar">Harga Banner Standar (Rp)</label>
-            <input type="number" id="setHargaStandar" min="0" step="100" required>
-          </div>
-          <div class="field">
-            <label for="setHargaBesar">Harga Banner Besar (Rp)</label>
-            <input type="number" id="setHargaBesar" min="0" step="100" required>
-          </div>
-        </div>
-        <div class="field">
-          <label for="setTargetBulanan">Target Pemasangan Bulanan</label>
-          <input type="number" id="setTargetBulanan" min="1" step="1" required>
-        </div>
-        <button type="submit" class="btn btn-primary" id="savePriceBtn" style="width:100%;">Simpan Pengaturan Harga</button>
-      </form>
-
-      <!-- Tab Tambah Cabang (Super Admin) -->
-      <form id="addBranchForm" style="display:none;">
-        <div class="two-col">
-          <div class="field">
-            <label for="newBranchCode">Kode Cabang (tanpa spasi)</label>
-            <input type="text" id="newBranchCode" placeholder="cth: blitar" required>
-          </div>
-          <div class="field">
-            <label for="newBranchName">Nama Cabang</label>
-            <input type="text" id="newBranchName" placeholder="cth: Cabang Blitar" required>
-          </div>
-        </div>
-        <div class="two-col">
-          <div class="field">
-            <label for="newHargaStandar">Harga Standar (Rp)</label>
-            <input type="number" id="newHargaStandar" min="0" value="3800" required>
-          </div>
-          <div class="field">
-            <label for="newHargaBesar">Harga Besar (Rp)</label>
-            <input type="number" id="newHargaBesar" min="0" value="35000" required>
-          </div>
-        </div>
-        <div class="two-col">
-          <div class="field">
-            <label for="newLat">Latitude Default</label>
-            <input type="text" id="newLat" placeholder="-8.0955" required>
-          </div>
-          <div class="field">
-            <label for="newLng">Longitude Default</label>
-            <input type="text" id="newLng" placeholder="112.1609" required>
-          </div>
-        </div>
-        <div class="field">
-          <label for="newTarget">Target Bulanan</label>
-          <input type="number" id="newTarget" min="1" value="1000" required>
-        </div>
-        <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
-        <p style="margin:0 0 10px; font-size:12.5px; color:var(--text-muted); font-weight:700;">Akun Admin Cabang Baru (opsional, langsung aktif)</p>
-        <div class="two-col">
-          <div class="field">
-            <label for="newAdminUser">Username Admin</label>
-            <input type="text" id="newAdminUser" placeholder="cth: admin_blitar">
-          </div>
-          <div class="field">
-            <label for="newAdminPass">Password Admin (min. 6)</label>
-            <input type="password" id="newAdminPass" minlength="6">
-          </div>
-        </div>
-        <button type="submit" class="btn btn-primary" id="saveNewBranchBtn" style="width:100%;">Buat Cabang Baru</button>
-      </form>
-
-      <!-- Tab Ganti Password -->
-      <form id="passwordForm" style="display:none;">
-        <div class="field">
-          <label for="oldPass">Password Lama</label>
-          <input type="password" id="oldPass" required>
-        </div>
-        <div class="field">
-          <label for="newPass">Password Baru (min. 6 karakter)</label>
-          <input type="password" id="newPass" minlength="6" required>
-        </div>
-        <div class="field">
-          <label for="confirmPass">Ulangi Password Baru</label>
-          <input type="password" id="confirmPass" minlength="6" required>
-        </div>
-        <button type="submit" class="btn btn-primary" id="savePassBtn" style="width:100%;">Simpan Password Baru</button>
-      </form>
-    </div>
-  </div>
-
   <header class="topbar">
     <img src="logo_aqiqah.png" alt="Aqiqah Nurul Hayat" class="logo">
-    <h3 id="branchLabel">Dashboard Admin</h3>
+    <h3 id="branchTitle">Dashboard Admin</h3>
     <div class="right">
-      <a href="index.html" class="btn btn-outline" style="padding:7px 12px; font-size:13px;">+ Upload</a>
-      <button class="btn btn-outline" id="openSettingsBtn" type="button" style="padding:7px 12px; font-size:13px;">⚙ Pengaturan Harga</button>
-      <span class="username" id="usernameLabel"></span>
-      <button class="btn btn-outline" id="logoutBtn" style="padding:7px 14px; font-size:13px;">Keluar</button>
+      <span class="pill pill-role" id="rolePill"></span>
+      <span class="pill" id="usernamePill"></span>
+      <button class="btn btn-outline btn-sm" id="openSettingsBtn" type="button">⚙ Pengaturan Harga</button>
+      <button class="btn btn-outline btn-sm" id="logoutBtn" type="button">Keluar</button>
     </div>
   </header>
 
   <main class="dash-wrap">
-    <div class="card hero-card">
-      <div class="hero-ring">
-        <svg viewBox="0 0 120 120">
-          <circle class="bg" cx="60" cy="60" r="50"></circle>
-          <circle class="fg" id="progressCircle" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="314"></circle>
-        </svg>
-        <div class="pct" id="progressPct">0%</div>
-      </div>
-      <div class="hero-text">
-        <div class="big"><span id="monthlyCount">0</span> <span class="of" id="monthlyTargetText">/ 1000 banner terpasang</span></div>
-        <div class="label" id="monthLabel">Bulan ini</div>
-      </div>
-      <div class="hero-fee">
-        <div class="fee-amount" id="totalFeeAmount">Rp 0</div>
-        <div class="fee-label">Biaya terverifikasi bulan ini</div>
-      </div>
-    </div>
+    <div class="alert alert-error" id="globalError"></div>
 
-    <h2 class="section-title">Peta lokasi pemasangan</h2>
-    <div class="card panel">
-      <div id="map"></div>
-      <div class="map-legend" id="mapLegend"></div>
-    </div>
-
-    <h2 class="section-title">Data laporan</h2>
-    <div class="card panel">
-      <div class="filter-row">
-        <div class="field" id="branchFilterWrap" style="display:none;">
-          <label for="branchFilter">Cabang</label>
+    <!-- Filter Cabang (khusus Super Admin) -->
+    <div class="card panel" id="superBranchBar" style="display:none; margin-bottom:14px;">
+      <div class="filter-row" style="margin-bottom:0; align-items:center;">
+        <div class="field" style="min-width:240px;">
+          <label for="branchFilter">Tampilkan Cabang</label>
           <select id="branchFilter"></select>
         </div>
+        <button class="btn btn-outline btn-sm" id="refreshBtn" type="button" style="align-self:flex-end;">↻ Muat Ulang</button>
+      </div>
+    </div>
+
+    <!-- Hero Card -->
+    <div class="card hero-card">
+      <div class="hero-ring">
+        <svg viewBox="0 0 100 100">
+          <circle class="bg" cx="50" cy="50" r="42"></circle>
+          <circle class="fg" id="ringProgress" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+        </svg>
+        <div class="pct" id="ringPct">0%</div>
+      </div>
+      <div class="hero-text">
+        <div class="big"><span id="monthlyCount">0</span> <span class="of">/ <span id="monthlyTarget">1000</span></span></div>
+        <div class="label" id="heroSubtitle">Laporan bulan ini</div>
+      </div>
+      <div class="hero-fee">
+        <div class="fee-amount" id="monthlyFee">Rp 0</div>
+        <div class="fee-label">Total biaya terverifikasi bulan ini</div>
+      </div>
+    </div>
+
+    <!-- Peta -->
+    <div class="section-head">
+      <h2 class="section-title">Peta Lokasi Pemasangan</h2>
+    </div>
+    <div class="card panel">
+      <div id="map"></div>
+      <div class="map-legend">
+        <span class="legend-item"><span class="dot" style="background:#64748b;"></span> Belum diverifikasi</span>
+        <span class="legend-item"><span class="dot" style="background:#eab308;"></span> Standar <span id="legendStandar"></span></span>
+        <span class="legend-item"><span class="dot" style="background:#2563eb;"></span> Besar <span id="legendBesar"></span></span>
+        <span class="legend-item"><span class="dot" style="background:#9333ea;"></span> Custom (Input)</span>
+      </div>
+    </div>
+
+    <!-- Tabel Laporan -->
+    <div class="section-head">
+      <h2 class="section-title">Data Laporan</h2>
+    </div>
+    <div class="card panel">
+      <div class="filter-row">
         <div class="field">
           <label for="dateFrom">Dari tanggal</label>
           <input type="date" id="dateFrom">
@@ -297,893 +224,986 @@
           <input type="date" id="dateTo">
         </div>
         <div class="field">
-          <label for="priceFilter">Filter harga</label>
-          <select id="priceFilter"></select>
+          <label for="priceFilter">Status / Harga</label>
+          <select id="priceFilter">
+            <option value="all">Semua status & harga</option>
+            <option value="unverified">Belum diverifikasi</option>
+            <option value="standar">Banner Standar</option>
+            <option value="besar">Banner Besar</option>
+            <option value="custom">Harga Custom</option>
+          </select>
         </div>
-        <button class="btn btn-outline" id="clearFilterBtn" type="button" style="padding:10px 16px; font-size:13.5px;">Hapus filter</button>
-        <button class="btn btn-outline" id="exportBtn" type="button" style="padding:10px 16px; font-size:13.5px;">Unduh CSV</button>
+        <button class="btn btn-outline btn-sm" id="clearFilterBtn" type="button" style="height:40px;">Hapus filter</button>
+        <button class="btn btn-outline btn-sm" id="exportBtn" type="button" style="height:40px;">Unduh CSV</button>
       </div>
-      <div class="filtered-fee-row">Biaya terverifikasi (hasil filter): <strong id="filteredFeeAmount">Rp 0</strong></div>
+
+      <div class="filtered-fee-row">
+        Menampilkan <strong id="filteredCount">0</strong> laporan · Biaya terverifikasi: <strong id="filteredFeeAmount">Rp 0</strong>
+      </div>
+
       <div class="table-scroll">
-        <table id="reportTable">
+        <table>
           <thead>
             <tr>
-              <th style="text-align:center;">No.</th>
+              <th>No.</th>
               <th>Foto</th>
-              <th id="thBranch" style="display:none;">Cabang</th>
               <th>Tanggal</th>
               <th>Waktu</th>
-              <th>Koordinat</th>
+              <th id="thCabang" style="display:none;">Cabang</th>
+              <th>Petugas</th>
               <th>Alamat</th>
+              <th>Koordinat</th>
+              <th>Catatan</th>
               <th>Status & Harga</th>
               <th>Aksi</th>
             </tr>
           </thead>
           <tbody id="reportBody"></tbody>
         </table>
-        <div class="empty-state" id="emptyState" style="display:none;">Belum ada laporan masuk.</div>
+        <div class="empty-state" id="emptyState" style="display:none;">Belum ada laporan sesuai filter.</div>
       </div>
     </div>
 
+    <!-- Antrean Persetujuan Akun -->
     <div id="pendingSection" style="display:none;">
-      <h2 class="section-title">Menunggu persetujuan akun</h2>
+      <div class="section-head">
+        <h2 class="section-title" id="pendingTitle">Menunggu Persetujuan Akun</h2>
+      </div>
       <div class="card panel" id="pendingPanel"></div>
     </div>
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <!-- Modal Foto -->
+  <div class="photo-modal" id="photoModal" role="dialog" aria-modal="true">
+    <button class="photo-modal-close" id="photoModalClose" type="button" aria-label="Tutup">×</button>
+    <div class="photo-modal-inner">
+      <img id="photoModalImg" referrerpolicy="no-referrer" alt="Foto banner ukuran penuh">
+      <div class="photo-modal-caption" id="photoModalCaption"></div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="card modal-card">
+      <div class="modal-head">
+        <h3>⚙ Pengaturan</h3>
+        <button class="modal-close" id="closeSettingsBtn" type="button" aria-label="Tutup">×</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="tabPrice" type="button">Harga & Target</button>
+        <button class="modal-tab" id="tabAddBranch" type="button" style="display:none;">+ Tambah Cabang</button>
+        <button class="modal-tab" id="tabPassword" type="button">Ganti Password</button>
+      </div>
+
+      <!-- Tab 1: Harga & Target -->
+      <div id="panelPrice">
+        <div class="alert alert-error" id="priceErr"></div>
+        <div class="alert alert-success" id="priceOk"></div>
+        <form id="priceForm">
+          <div class="field" id="priceBranchWrap" style="display:none;">
+            <label for="priceBranchSelect">Pilih Cabang</label>
+            <select id="priceBranchSelect"></select>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="setHargaStandar">Harga Standar (Rp)</label>
+              <input type="number" id="setHargaStandar" min="0" step="100" required>
+            </div>
+            <div class="field">
+              <label for="setHargaBesar">Harga Besar (Rp)</label>
+              <input type="number" id="setHargaBesar" min="0" step="100" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="setTargetBulanan">Target Pemasangan Bulanan</label>
+            <input type="number" id="setTargetBulanan" min="1" step="1" required>
+          </div>
+          <p style="font-size:12px; color:var(--text-muted); margin:0 0 14px;">
+            Perubahan tarif berlaku untuk verifikasi baru. Laporan lama yang sudah terverifikasi tetap menyimpan nominal historisnya.
+          </p>
+          <button type="submit" class="btn btn-primary" id="savePriceBtn" style="width:100%;">Simpan Pengaturan</button>
+        </form>
+      </div>
+
+      <!-- Tab 2: Tambah Cabang (Super Admin) -->
+      <div id="panelAddBranch" style="display:none;">
+        <div class="alert alert-error" id="addBranchErr"></div>
+        <div class="alert alert-success" id="addBranchOk"></div>
+        <form id="addBranchForm">
+          <div class="grid-2">
+            <div class="field">
+              <label for="newBranchName">Nama Cabang</label>
+              <input type="text" id="newBranchName" placeholder="Cabang Lamongan" required>
+            </div>
+            <div class="field">
+              <label for="newBranchCode">Kode Cabang (opsional)</label>
+              <input type="text" id="newBranchCode" placeholder="LMG" maxlength="10">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="newHargaStandar">Harga Standar (Rp)</label>
+              <input type="number" id="newHargaStandar" value="15000" min="0" required>
+            </div>
+            <div class="field">
+              <label for="newHargaBesar">Harga Besar (Rp)</label>
+              <input type="number" id="newHargaBesar" value="25000" min="0" required>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="newDefaultLat">Latitude Tengah Peta</label>
+              <input type="number" id="newDefaultLat" step="any" placeholder="-7.1167" value="-7.55">
+            </div>
+            <div class="field">
+              <label for="newDefaultLng">Longitude Tengah Peta</label>
+              <input type="number" id="newDefaultLng" step="any" placeholder="112.4167" value="112.45">
+            </div>
+          </div>
+          <div class="field">
+            <label for="newTargetBulanan">Target Bulanan</label>
+            <input type="number" id="newTargetBulanan" value="1000" min="1" required>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="newAdminUser">Username Admin Cabang</label>
+              <input type="text" id="newAdminUser" placeholder="admin_lamongan" required>
+            </div>
+            <div class="field">
+              <label for="newAdminPass">Password Admin Cabang</label>
+              <input type="text" id="newAdminPass" minlength="6" placeholder="Min. 6 karakter" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" id="addBranchBtn" style="width:100%;">Tambah Cabang</button>
+        </form>
+      </div>
+
+      <!-- Tab 3: Ganti Password -->
+      <div id="panelPassword" style="display:none;">
+        <div class="alert alert-error" id="pwErr"></div>
+        <div class="alert alert-success" id="pwOk"></div>
+        <form id="pwForm">
+          <div class="field">
+            <label for="oldPw">Password Lama</label>
+            <input type="password" id="oldPw" required autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="newPw">Password Baru (min. 6 karakter)</label>
+            <input type="password" id="newPw" minlength="6" required autocomplete="new-password">
+          </div>
+          <div class="field">
+            <label for="newPwConfirm">Ulangi Password Baru</label>
+            <input type="password" id="newPwConfirm" minlength="6" required autocomplete="new-password">
+          </div>
+          <button type="submit" class="btn btn-primary" id="savePwBtn" style="width:100%;">Simpan Password Baru</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="config.js"></script>
   <script>
-    const PIN_COLORS = {
-      unverified: '#78716c', // Abu-abu
-      standar:    '#f59e0b', // Kuning/Emas
-      besar:      '#0284c7', // Biru
-      custom:     '#7c3aed'  // Ungu (Harga manual)
-    };
+    (function () {
+      const token = sessionStorage.getItem('token');
+      const role  = (sessionStorage.getItem('role') || '').toLowerCase();
 
-    const token = sessionStorage.getItem('token');
-    const role = sessionStorage.getItem('role') || '';
-    const myBranchCode = sessionStorage.getItem('kodeCabang') || '';
-    if (!token || role === 'petugas') {
-      window.location.href = token ? 'index.html' : 'login.html';
-    }
+      if (!token) {
+        window.location.replace('login.html');
+        return;
+      }
+      if (role === 'petugas') {
+        window.location.replace('index.html');
+        return;
+      }
 
-    document.getElementById('usernameLabel').textContent = sessionStorage.getItem('username') || '';
-    document.getElementById('branchLabel').textContent = sessionStorage.getItem('namaCabang') || 'Dashboard Admin';
+      const PIN_COLORS = {
+        unverified: '#64748b',
+        standar:    '#eab308',
+        besar:      '#2563eb',
+        custom:     '#9333ea'
+      };
 
-    if (role === 'superadmin') {
-      document.getElementById('branchFilterWrap').style.display = 'block';
-      document.getElementById('thBranch').style.display = '';
-      document.getElementById('tabAddBranch').style.display = '';
-      document.getElementById('setBranchWrap').style.display = 'block';
-    }
+      const state = {
+        user: null,
+        branches: [],
+        activeBranch: null,
+        filterBranch: role === 'superadmin' ? 'ALL' : (sessionStorage.getItem('kodeCabang') || ''),
+        reports: [],
+        filteredReports: [],
+        pendingUsers: [],
+        monthlyCount: 0,
+        monthlyTarget: 1000,
+        monthlyFee: 0
+      };
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'logout', token })
-        });
-      } catch (e) {}
-      sessionStorage.clear();
-      window.location.href = 'login.html';
-    });
+      // Setup identitas header
+      document.getElementById('usernamePill').textContent = sessionStorage.getItem('username') || '';
+      document.getElementById('rolePill').textContent = role === 'superadmin' ? 'Super Admin' : 'Admin Cabang';
+      document.getElementById('branchTitle').textContent = sessionStorage.getItem('namaCabang') || 'Dashboard Admin';
 
-    let branches = [];
-    let branchMap = {};
-    let allReports = [];
-    let map, markerLayer;
-    let markersById = {};
-
-    function formatRupiah(n) {
-      return Number(n || 0).toLocaleString('id-ID');
-    }
-
-    function getActiveBranchCode() {
       if (role === 'superadmin') {
-        const val = document.getElementById('branchFilter').value;
-        return val || 'all';
-      }
-      return myBranchCode;
-    }
-
-    function getActiveBranchObj() {
-      const code = getActiveBranchCode();
-      return (code && code !== 'all') ? branchMap[code] : null;
-    }
-
-    function rebuildBranchMap() {
-      branchMap = {};
-      branches.forEach(b => { branchMap[b.kodeCabang] = b; });
-
-      const filterSel = document.getElementById('branchFilter');
-      const prevFilter = filterSel.value || 'all';
-      filterSel.innerHTML = '<option value="all">Semua cabang</option>';
-      branches.forEach(b => {
-        const opt = document.createElement('option');
-        opt.value = b.kodeCabang;
-        opt.textContent = b.namaCabang;
-        filterSel.appendChild(opt);
-      });
-      filterSel.value = (prevFilter === 'all' || branchMap[prevFilter]) ? prevFilter : 'all';
-
-      const setSel = document.getElementById('setBranchSelect');
-      const prevSet = setSel.value;
-      setSel.innerHTML = '';
-      branches.forEach(b => {
-        const opt = document.createElement('option');
-        opt.value = b.kodeCabang;
-        opt.textContent = b.namaCabang;
-        setSel.appendChild(opt);
-      });
-      if (prevSet && branchMap[prevSet]) setSel.value = prevSet;
-    }
-
-    function updatePriceUI() {
-      const activeBr = getActiveBranchObj();
-      const priceFilter = document.getElementById('priceFilter');
-      const prev = priceFilter.value || 'all';
-
-      const labelStandar = activeBr ? `Banner Standar (Rp ${formatRupiah(activeBr.hargaStandar)})` : 'Banner Standar';
-      const labelBesar   = activeBr ? `Banner Besar (Rp ${formatRupiah(activeBr.hargaBesar)})` : 'Banner Besar';
-
-      priceFilter.innerHTML = '';
-      [
-        ['all', 'Semua harga'],
-        ['unverified', 'Belum diverifikasi (Rp 0)'],
-        ['standar', labelStandar],
-        ['besar', labelBesar],
-        ['custom', 'Harga Custom']
-      ].forEach(([val, txt]) => {
-        const opt = document.createElement('option');
-        opt.value = val;
-        opt.textContent = txt;
-        priceFilter.appendChild(opt);
-      });
-      priceFilter.value = prev;
-
-      const mapLegend = document.getElementById('mapLegend');
-      mapLegend.innerHTML = `
-        <div class="legend-item"><span class="legend-dot" style="background:${PIN_COLORS.unverified};"></span>Belum diverifikasi</div>
-        <div class="legend-item"><span class="legend-dot" style="background:${PIN_COLORS.standar};"></span>${labelStandar}</div>
-        <div class="legend-item"><span class="legend-dot" style="background:${PIN_COLORS.besar};"></span>${labelBesar}</div>
-        <div class="legend-item"><span class="legend-dot" style="background:${PIN_COLORS.custom};"></span>Harga Custom</div>
-      `;
-    }
-
-    function toDriveImage(url) {
-      if (!url) return '';
-      const match = String(url).match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
-      return (match && match[1]) ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000` : url;
-    }
-
-    // Cache & antrian reverse geocoding
-    const ADDR_CACHE_KEY = 'nh_banner_addr_cache_v2';
-    let addrCache = {};
-    try { addrCache = JSON.parse(localStorage.getItem(ADDR_CACHE_KEY) || '{}'); } catch (e) { addrCache = {}; }
-
-    function saveAddrCache() {
-      try { localStorage.setItem(ADDR_CACHE_KEY, JSON.stringify(addrCache)); } catch (e) {}
-    }
-
-    function coordCacheKey(lat, lng) {
-      return `${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
-    }
-
-    const geocodeQueue = [];
-    const queuedKeys = new Set();
-    let isGeocoding = false;
-
-    function enqueueAddressLookup(lat, lng) {
-      const key = coordCacheKey(lat, lng);
-      if (addrCache[key] || queuedKeys.has(key)) return;
-      queuedKeys.add(key);
-      geocodeQueue.push({ lat, lng, key });
-      processGeocodeQueue();
-    }
-
-    async function processGeocodeQueue() {
-      if (isGeocoding || !geocodeQueue.length) return;
-      isGeocoding = true;
-      while (geocodeQueue.length) {
-        const { lat, lng, key } = geocodeQueue.shift();
-        queuedKeys.delete(key);
-        let resolved = addrCache[key];
-        if (!resolved) {
-          try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`);
-            const data = await res.json();
-            if (data && data.display_name) {
-              resolved = data.display_name
-                .replace(/,\s*Jawa,\s*Indonesia$/i, '')
-                .replace(/,\s*Indonesia$/i, '');
-              addrCache[key] = resolved;
-              saveAddrCache();
-            } else {
-              resolved = 'Alamat tidak ditemukan';
-            }
-          } catch (e) {
-            resolved = 'Gagal memuat alamat';
-          }
-          await new Promise(r => setTimeout(r, 1100));
-        }
-        document.querySelectorAll(`[data-coord-key="${key}"]`).forEach(cell => {
-          cell.classList.remove('addr-loading');
-          cell.textContent = resolved;
-        });
-      }
-      isGeocoding = false;
-    }
-
-    // Modal Foto
-    const photoModal = document.getElementById('photoModal');
-    const photoModalImg = document.getElementById('photoModalImg');
-    const photoModalCaption = document.getElementById('photoModalCaption');
-    function openPhotoModal(url, caption) {
-      photoModalImg.referrerPolicy = 'no-referrer';
-      photoModalImg.src = toDriveImage(url);
-      photoModalCaption.textContent = caption || '';
-      photoModal.classList.add('open');
-    }
-    function closePhotoModal() {
-      photoModal.classList.remove('open');
-      photoModalImg.src = '';
-    }
-    document.getElementById('photoModalClose').addEventListener('click', closePhotoModal);
-    photoModal.addEventListener('click', (e) => { if (e.target === photoModal) closePhotoModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePhotoModal(); });
-
-    function getPinCategory(r) {
-      if (!r.verified || !Number(r.fee)) return 'unverified';
-      if (['standar', 'besar', 'custom'].includes(r.kategoriHarga)) return r.kategoriHarga;
-      const br = branchMap[r.kodeCabang];
-      if (br) {
-        if (Number(r.fee) === Number(br.hargaStandar)) return 'standar';
-        if (Number(r.fee) === Number(br.hargaBesar)) return 'besar';
-      }
-      return 'custom';
-    }
-
-    function createColoredPin(color) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">
-        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>
-      </svg>`;
-      return L.divIcon({ className: '', html: svg, iconSize: [32, 32], iconAnchor: [16, 32], popupAnchor: [0, -30] });
-    }
-
-    function initMap() {
-      map = L.map('map').setView([-7.5, 112.2], 8);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19
-      }).addTo(map);
-      markerLayer = L.layerGroup().addTo(map);
-    }
-
-    function photoCaption(r) {
-      const d = new Date(r.timestamp);
-      const prefix = role === 'superadmin' ? `${r.namaCabang} · ` : '';
-      return prefix + d.toLocaleDateString('id-ID', { dateStyle: 'long' }) + ' · ' + d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    function buildMapPopup(r) {
-      const box = document.createElement('div');
-      box.className = 'map-popup';
-      const time = document.createElement('div');
-      time.className = 'map-popup-time';
-      time.textContent = photoCaption(r);
-
-      const priceInfo = document.createElement('div');
-      priceInfo.className = 'map-popup-price';
-      const cat = getPinCategory(r);
-      priceInfo.style.color = PIN_COLORS[cat];
-      if (cat === 'besar') priceInfo.textContent = `Banner Besar · Rp ${formatRupiah(r.fee)}`;
-      else if (cat === 'standar') priceInfo.textContent = `Banner Standar · Rp ${formatRupiah(r.fee)}`;
-      else if (cat === 'custom') priceInfo.textContent = `Harga Custom · Rp ${formatRupiah(r.fee)}`;
-      else priceInfo.textContent = 'Belum diverifikasi';
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-primary map-popup-btn';
-      btn.textContent = 'Lihat foto';
-      btn.addEventListener('click', () => openPhotoModal(r.fotoUrl, photoCaption(r)));
-
-      box.appendChild(time);
-      box.appendChild(priceInfo);
-      box.appendChild(btn);
-      return box;
-    }
-
-    function renderMap(reports) {
-      markerLayer.clearLayers();
-      markersById = {};
-      const points = reports.filter(r => r.latitude && r.longitude);
-      points.forEach(r => {
-        const cat = getPinCategory(r);
-        markersById[r.id] = L.marker([r.latitude, r.longitude], { icon: createColoredPin(PIN_COLORS[cat]) })
-          .bindPopup(buildMapPopup(r), { minWidth: 160 })
-          .addTo(markerLayer);
-      });
-      if (points.length) {
-        map.fitBounds(L.latLngBounds(points.map(r => [r.latitude, r.longitude])), { padding: [24, 24] });
+        document.getElementById('superBranchBar').style.display = 'block';
+        document.getElementById('thCabang').style.display = '';
+        document.getElementById('tabAddBranch').style.display = 'inline-block';
+        document.getElementById('priceBranchWrap').style.display = 'block';
+        document.getElementById('pendingTitle').textContent = 'Menunggu Persetujuan Akun (Admin & Petugas)';
       } else {
-        const activeBr = getActiveBranchObj();
-        if (activeBr) map.setView([activeBr.latDefault, activeBr.lngDefault], 12);
-        else map.setView([-7.5, 112.2], 8);
+        document.getElementById('pendingTitle').textContent = 'Menunggu Persetujuan Petugas Pasang';
       }
-    }
 
-    function focusOnMap(id) {
-      const marker = markersById[id];
-      if (!marker) return;
-      const target = marker.getLatLng();
-      document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      if (map.getZoom() === 18 && map.getCenter().distanceTo(target) < 1) { marker.openPopup(); return; }
-      map.once('moveend', () => marker.openPopup());
-      map.flyTo(target, 18, { duration: 0.8 });
-    }
+      // Inisialisasi Leaflet
+      const map = L.map('map').setView([-7.55, 112.45], 8);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+      const markerLayer = L.layerGroup().addTo(map);
+      const markersById = {};
 
-    function distanceMeters(lat1, lon1, lat2, lon2) {
-      const R = 6371000;
-      const toRad = x => x * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.asin(Math.sqrt(a));
-    }
+      // Utilitas
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-    function findNearbyVerified(report) {
-      if (!report.latitude || !report.longitude) return null;
-      return allReports.find(other =>
-        other.id !== report.id &&
-        other.kodeCabang === report.kodeCabang &&
-        other.verified && other.latitude && other.longitude &&
-        distanceMeters(Number(report.latitude), Number(report.longitude), Number(other.latitude), Number(other.longitude)) < 20
-      );
-    }
+      function formatRupiah(num) {
+        return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+      }
 
-    function getBranchScopedReports() {
-      const code = getActiveBranchCode();
-      return (code === 'all' || !code) ? allReports : allReports.filter(r => r.kodeCabang === code);
-    }
-
-    function renderHero() {
-      const scoped = getBranchScopedReports();
-      const now = new Date();
-      const thisMonth = scoped.filter(r => {
-        const d = new Date(r.timestamp);
-        return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-      });
-      const count = thisMonth.length;
-      const totalFee = thisMonth.reduce((sum, r) => sum + (Number(r.fee) || 0), 0);
-
-      const activeBr = getActiveBranchObj();
-      const target = activeBr
-        ? (Number(activeBr.targetBulanan) || 1000)
-        : (branches.reduce((sum, b) => sum + (Number(b.targetBulanan) || 0), 0) || 1000);
-
-      const pct = Math.min(100, Math.round((count / target) * 100));
-      document.getElementById('monthlyCount').textContent = count;
-      document.getElementById('monthlyTargetText').textContent = `/ ${target} banner terpasang`;
-      document.getElementById('progressPct').textContent = pct + '%';
-      document.getElementById('monthLabel').textContent = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-      document.getElementById('progressCircle').style.strokeDashoffset = 314 - (314 * pct / 100);
-      document.getElementById('totalFeeAmount').textContent = 'Rp ' + formatRupiah(totalFee);
-    }
-
-    function renderTable(reports) {
-      const tbody = document.getElementById('reportBody');
-      const emptyState = document.getElementById('emptyState');
-      tbody.innerHTML = '';
-      if (!reports.length) { emptyState.style.display = 'block'; return; }
-      emptyState.style.display = 'none';
-
-      reports.forEach((r, index) => {
-        const d = new Date(r.timestamp);
-        const tr = document.createElement('tr');
-        const br = branchMap[r.kodeCabang] || { hargaStandar: 0, hargaBesar: 0, namaCabang: r.kodeCabang };
-
-        // No.
-        const tdNum = document.createElement('td');
-        tdNum.className = 'num-cell';
-        tdNum.textContent = String(index + 1);
-        tr.appendChild(tdNum);
-
-        // Foto
-        const tdThumb = document.createElement('td');
-        tdThumb.className = 'thumb';
-        const img = document.createElement('img');
-        img.src = toDriveImage(r.fotoUrl);
-        img.referrerPolicy = 'no-referrer';
-        img.alt = 'Foto banner, klik untuk ukuran penuh';
-        img.loading = 'lazy';
-        img.tabIndex = 0;
-        img.setAttribute('role', 'button');
-        const caption = photoCaption(r);
-        img.addEventListener('click', () => openPhotoModal(r.fotoUrl, caption));
-        img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPhotoModal(r.fotoUrl, caption); } });
-        tdThumb.appendChild(img);
-        tr.appendChild(tdThumb);
-
-        // Cabang (khusus Super Admin)
-        if (role === 'superadmin') {
-          const tdBr = document.createElement('td');
-          const tag = document.createElement('span');
-          tag.className = 'branch-tag';
-          tag.textContent = br.namaCabang || r.kodeCabang;
-          tdBr.appendChild(tag);
-          tr.appendChild(tdBr);
+      function toDriveImage(url) {
+        if (!url) return '';
+        const match = String(url).match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+        if (match && match[1]) {
+          return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
         }
+        return url;
+      }
 
-        // Tanggal
-        const tdDate = document.createElement('td');
-        tdDate.textContent = d.toLocaleDateString('id-ID');
-        tr.appendChild(tdDate);
+      function getBranch(code) {
+        return state.branches.find((b) => b.kodeCabang === code) || null;
+      }
 
-        // Waktu
-        const tdTime = document.createElement('td');
-        tdTime.textContent = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        tr.appendChild(tdTime);
+      function showBox(id, msg, show) {
+        const el = document.getElementById(id);
+        el.textContent = msg || '';
+        el.classList.toggle('show', Boolean(show));
+      }
 
-        // Koordinat
-        const tdCoord = document.createElement('td');
-        tdCoord.className = 'coord-cell';
-        if (r.latitude && r.longitude) {
-          tdCoord.textContent = `${Number(r.latitude).toFixed(5)}, ${Number(r.longitude).toFixed(5)}`;
-          const mapBtn = document.createElement('button');
-          mapBtn.type = 'button';
-          mapBtn.className = 'map-link';
-          mapBtn.textContent = 'Lihat di peta';
-          mapBtn.addEventListener('click', () => focusOnMap(r.id));
-          tdCoord.appendChild(mapBtn);
-        } else {
-          tdCoord.textContent = '—';
-        }
-        tr.appendChild(tdCoord);
+      function createPinIcon(color) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="${color}" stroke="#ffffff" stroke-width="1.8"/>
+          <circle cx="12" cy="9" r="3" fill="#ffffff"/>
+        </svg>`;
+        return L.divIcon({
+          className: '',
+          html: svg,
+          iconSize: [30, 30],
+          iconAnchor: [15, 30],
+          popupAnchor: [0, -28]
+        });
+      }
 
-        // Alamat
-        const tdAddr = document.createElement('td');
-        tdAddr.className = 'addr-cell';
-        if (r.alamat) {
-          tdAddr.textContent = r.alamat;
-        } else if (r.latitude && r.longitude) {
-          const key = coordCacheKey(r.latitude, r.longitude);
-          tdAddr.setAttribute('data-coord-key', key);
-          if (addrCache[key]) {
-            tdAddr.textContent = addrCache[key];
-          } else {
-            tdAddr.classList.add('addr-loading');
-            tdAddr.textContent = 'Memuat alamat…';
-            enqueueAddressLookup(r.latitude, r.longitude);
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = (deg) => deg * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function findNearestMap(reports) {
+        const mapNear = {};
+        for (let i = 0; i < reports.length; i++) {
+          let minD = Infinity;
+          for (let j = 0; j < reports.length; j++) {
+            if (i === j) continue;
+            if (reports[i].kodeCabang !== reports[j].kodeCabang) continue;
+            if (!isFinite(reports[i].latitude) || !isFinite(reports[j].latitude)) continue;
+            const d = haversineMeters(reports[i].latitude, reports[i].longitude, reports[j].latitude, reports[j].longitude);
+            if (d < minD) minD = d;
           }
-        } else {
-          tdAddr.textContent = '—';
+          if (minD < 25) mapNear[reports[i].id] = Math.round(minD);
         }
-        tr.appendChild(tdAddr);
+        return mapNear;
+      }
 
-        // Status & Harga (warna selalu sinkron dengan pin peta)
-        const tdStatus = document.createElement('td');
-        const cat = getPinCategory(r);
-        const badge = document.createElement('span');
-        const dot = document.createElement('span');
-        dot.className = 'badge-dot';
-        dot.style.background = PIN_COLORS[cat];
-        badge.appendChild(dot);
+      function handleUnauthorized() {
+        sessionStorage.clear();
+        window.location.replace('login.html');
+      }
 
-        if (r.verified) {
-          if (cat === 'besar') badge.className = 'badge-verified-large';
-          else if (cat === 'custom') badge.className = 'badge-verified-custom';
-          else badge.className = 'badge-verified';
-          const lbl = cat === 'besar' ? 'Besar' : (cat === 'custom' ? 'Custom' : 'Standar');
-          badge.appendChild(document.createTextNode(`✓ Rp ${formatRupiah(r.fee)} · ${lbl}`));
-        } else {
-          badge.className = 'badge-unverified';
-          badge.appendChild(document.createTextNode('Belum diverifikasi'));
+      function formatDateParts(iso) {
+        if (!iso) return { date: '-', time: '-' };
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return { date: '-', time: '-' };
+        return {
+          date: d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
+          time: d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
+          ymd: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        };
+      }
+
+      // Modal foto
+      const photoModal = document.getElementById('photoModal');
+      const photoModalImg = document.getElementById('photoModalImg');
+      const photoModalCaption = document.getElementById('photoModalCaption');
+
+      function openPhotoModal(url, caption) {
+        photoModalImg.referrerPolicy = 'no-referrer';
+        photoModalImg.src = toDriveImage(url);
+        photoModalCaption.textContent = caption || '';
+        photoModal.classList.add('open');
+      }
+
+      document.getElementById('photoModalClose').addEventListener('click', () => photoModal.classList.remove('open'));
+      photoModal.addEventListener('click', (e) => { if (e.target === photoModal) photoModal.classList.remove('open'); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          photoModal.classList.remove('open');
+          settingsModal.classList.remove('open');
         }
-        tdStatus.appendChild(badge);
+      });
 
-        const nearby = !r.verified ? findNearbyVerified(r) : null;
-        if (nearby) {
-          const warn = document.createElement('div');
-          warn.className = 'warn-nearby';
-          warn.textContent = `⚠ Dekat laporan lain yang sudah diverifikasi (${new Date(nearby.timestamp).toLocaleDateString('id-ID')})`;
-          tdStatus.appendChild(warn);
-        }
-        tr.appendChild(tdStatus);
-
-        // Aksi (Standar / Besar / Input Harga Custom)
-        const tdAction = document.createElement('td');
-        if (!r.verified) {
-          const group = document.createElement('div');
-          group.className = 'action-group';
-
-          const select = document.createElement('select');
-          select.className = 'fee-select';
-          [
-            ['standar', `Standar (Rp ${formatRupiah(br.hargaStandar)})`],
-            ['besar',   `Besar (Rp ${formatRupiah(br.hargaBesar)})`],
-            ['custom',  'Custom (Input)']
-          ].forEach(([val, txt]) => {
-            const opt = document.createElement('option');
-            opt.value = val;
-            opt.textContent = txt;
-            select.appendChild(opt);
+      // Logout
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'logout', token })
           });
+        } catch (e) {}
+        sessionStorage.clear();
+        window.location.replace('login.html');
+      });
 
-          const customInput = document.createElement('input');
-          customInput.type = 'number';
-          customInput.min = '0';
-          customInput.step = '100';
-          customInput.placeholder = 'Nominal Rp';
-          customInput.className = 'custom-fee-input';
-          customInput.style.display = 'none';
+      // Load data utama
+      async function loadDashboard() {
+        showBox('globalError', '', false);
+        const branchParam = role === 'superadmin' ? `&kodeCabang=${encodeURIComponent(state.filterBranch || 'ALL')}` : '';
+        try {
+          const res = await fetch(`${API_URL}?action=getDashboardData&token=${encodeURIComponent(token)}${branchParam}`);
+          const data = await res.json();
+          if (!data.ok) {
+            if (data.unauthorized) return handleUnauthorized();
+            throw new Error(data.error || 'Gagal memuat data dashboard.');
+          }
 
-          select.addEventListener('change', () => {
-            customInput.style.display = select.value === 'custom' ? 'inline-block' : 'none';
-            if (select.value === 'custom') customInput.focus();
-          });
+          state.user = data.user;
+          state.branches = data.branches || [];
+          state.activeBranch = data.activeBranch;
+          state.filterBranch = data.filterBranch;
+          state.reports = data.reports || [];
+          state.pendingUsers = data.pendingUsers || [];
+          state.monthlyCount = data.monthlyCount || 0;
+          state.monthlyTarget = data.monthlyTarget || 1000;
+          state.monthlyFee = data.monthlyFee || 0;
 
-          const btn = document.createElement('button');
-          btn.className = 'btn btn-primary verify-btn';
-          btn.textContent = 'Verifikasi';
-          btn.addEventListener('click', () => {
-            const kat = select.value;
-            let chosenFee = kat === 'standar' ? br.hargaStandar : br.hargaBesar;
-            if (kat === 'custom') {
-              chosenFee = Number(customInput.value);
-              if (!customInput.value || isNaN(chosenFee) || chosenFee < 0) {
-                alert('Masukkan nominal harga custom yang valid.');
-                customInput.focus();
-                return;
-              }
+          document.getElementById('branchTitle').textContent = state.activeBranch
+            ? state.activeBranch.namaCabang
+            : state.user.namaCabang;
+
+          populateBranchSelectors();
+          updateLegend();
+          renderHero();
+          applyFilters();
+          renderPending();
+        } catch (err) {
+          showBox('globalError', err.message || 'Gagal menghubungi server.', true);
+        }
+      }
+
+      function populateBranchSelectors() {
+        if (role !== 'superadmin') return;
+        const bf = document.getElementById('branchFilter');
+        const prev = state.filterBranch || 'ALL';
+        bf.innerHTML = '<option value="ALL">Semua Cabang</option>';
+        state.branches.forEach((b) => {
+          const opt = document.createElement('option');
+          opt.value = b.kodeCabang;
+          opt.textContent = b.namaCabang;
+          bf.appendChild(opt);
+        });
+        bf.value = prev;
+
+        const pf = document.getElementById('priceBranchSelect');
+        const prevPrice = pf.value || (state.branches[0] ? state.branches[0].kodeCabang : '');
+        pf.innerHTML = '';
+        state.branches.forEach((b) => {
+          const opt = document.createElement('option');
+          opt.value = b.kodeCabang;
+          opt.textContent = b.namaCabang;
+          pf.appendChild(opt);
+        });
+        if (prevPrice && getBranch(prevPrice)) pf.value = prevPrice;
+      }
+
+      function updateLegend() {
+        const b = state.activeBranch;
+        document.getElementById('legendStandar').textContent = b ? `(${formatRupiah(b.hargaStandar)})` : '(tarif cabang)';
+        document.getElementById('legendBesar').textContent = b ? `(${formatRupiah(b.hargaBesar)})` : '(tarif cabang)';
+      }
+
+      function renderHero() {
+        const nowYm = new Date();
+        const ymStr = `${nowYm.getFullYear()}-${String(nowYm.getMonth() + 1).padStart(2, '0')}`;
+        const monthlyRows = state.reports.filter((r) => formatDateParts(r.timestamp).ymd?.startsWith(ymStr));
+        state.monthlyCount = monthlyRows.length;
+        state.monthlyFee = monthlyRows.reduce((s, r) => s + (r.verified ? r.fee : 0), 0);
+
+        const target = state.activeBranch
+          ? state.activeBranch.targetBulanan
+          : state.branches.reduce((s, b) => s + (b.targetBulanan || 0), 0) || state.monthlyTarget || 1000;
+
+        const pct = Math.min(100, Math.round((state.monthlyCount / Math.max(1, target)) * 100));
+        const circ = 2 * Math.PI * 42;
+        document.getElementById('ringProgress').style.strokeDashoffset = String(circ * (1 - pct / 100));
+        document.getElementById('ringPct').textContent = `${pct}%`;
+        document.getElementById('monthlyCount').textContent = state.monthlyCount.toLocaleString('id-ID');
+        document.getElementById('monthlyTarget').textContent = target.toLocaleString('id-ID');
+        document.getElementById('monthlyFee').textContent = formatRupiah(state.monthlyFee);
+        const bulanNama = nowYm.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        document.getElementById('heroSubtitle').textContent = `Laporan ${bulanNama}`;
+      }
+
+      function applyFilters() {
+        const from = document.getElementById('dateFrom').value;
+        const to = document.getElementById('dateTo').value;
+        const pf = document.getElementById('priceFilter').value;
+
+        state.filteredReports = state.reports.filter((r) => {
+          const ymd = formatDateParts(r.timestamp).ymd || '';
+          if (from && ymd < from) return false;
+          if (to && ymd > to) return false;
+          if (pf === 'unverified' && r.verified) return false;
+          if (pf === 'standar' && (!r.verified || r.kategoriHarga !== 'standar')) return false;
+          if (pf === 'besar' && (!r.verified || r.kategoriHarga !== 'besar')) return false;
+          if (pf === 'custom' && (!r.verified || r.kategoriHarga !== 'custom')) return false;
+          return true;
+        });
+
+        const totalFee = state.filteredReports.reduce((s, r) => s + (r.verified ? r.fee : 0), 0);
+        document.getElementById('filteredCount').textContent = state.filteredReports.length.toLocaleString('id-ID');
+        document.getElementById('filteredFeeAmount').textContent = formatRupiah(totalFee);
+
+        renderMap(state.filteredReports);
+        renderTable(state.filteredReports);
+      }
+
+      function renderMap(reports) {
+        markerLayer.clearLayers();
+        Object.keys(markersById).forEach((k) => delete markersById[k]);
+
+        const bounds = [];
+        reports.forEach((r) => {
+          if (!isFinite(r.latitude) || !isFinite(r.longitude)) return;
+          const catKey = r.verified ? (r.kategoriHarga || 'custom') : 'unverified';
+          const color = PIN_COLORS[catKey] || PIN_COLORS.unverified;
+          const statusLabel = !r.verified
+            ? 'Belum diverifikasi'
+            : `${catKey.charAt(0).toUpperCase() + catKey.slice(1)} · ${formatRupiah(r.fee)}`;
+          const dt = formatDateParts(r.timestamp);
+          const caption = `${r.namaCabang} — ${r.petugas || 'Petugas'} (${dt.date} ${dt.time}) · ${statusLabel}`;
+
+          const marker = L.marker([r.latitude, r.longitude], { icon: createPinIcon(color) });
+          const popupDiv = document.createElement('div');
+          popupDiv.className = 'map-popup';
+          popupDiv.innerHTML = `
+            <div class="map-popup-title">${escapeHtml(r.namaCabang)}</div>
+            <div class="map-popup-meta">${escapeHtml(r.petugas || '-')} · ${escapeHtml(dt.date)}</div>
+            <div style="font-size:12px; font-weight:800; color:${color}; margin-bottom:4px;">${escapeHtml(statusLabel)}</div>
+            <button type="button" class="btn btn-outline map-popup-btn">Lihat foto</button>
+          `;
+          popupDiv.querySelector('button').addEventListener('click', () => openPhotoModal(r.fotoUrl, caption));
+
+          marker.bindPopup(popupDiv);
+          marker.addTo(markerLayer);
+          markersById[r.id] = marker;
+          bounds.push([r.latitude, r.longitude]);
+        });
+
+        if (bounds.length === 1) {
+          map.setView(bounds[0], 15);
+        } else if (bounds.length > 1) {
+          map.fitBounds(bounds, { padding: [32, 32], maxZoom: 16 });
+        } else if (state.activeBranch) {
+          map.setView([state.activeBranch.defaultLat, state.activeBranch.defaultLng], 11);
+        } else {
+          map.setView([-7.55, 112.45], 8);
+        }
+      }
+
+      function renderTable(reports) {
+        const tbody = document.getElementById('reportBody');
+        const empty = document.getElementById('emptyState');
+        tbody.innerHTML = '';
+
+        if (!reports.length) {
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+
+        const nearestMap = findNearestMap(state.reports);
+
+        reports.forEach((r, idx) => {
+          const dt = formatDateParts(r.timestamp);
+          const b = getBranch(r.kodeCabang);
+          const stdPrice = b ? b.hargaStandar : 0;
+          const bigPrice = b ? b.hargaBesar : 0;
+          const catKey = r.verified ? (r.kategoriHarga || 'custom') : 'unverified';
+          const color = PIN_COLORS[catKey] || PIN_COLORS.unverified;
+          const labelText = !r.verified
+            ? 'Belum verifikasi'
+            : `${catKey.charAt(0).toUpperCase() + catKey.slice(1)} (${formatRupiah(r.fee)})`;
+          const caption = `${r.namaCabang} — ${r.petugas || 'Petugas'} (${dt.date} ${dt.time}) · ${labelText}`;
+
+          const tr = document.createElement('tr');
+          const nearDist = nearestMap[r.id];
+          const nearHtml = nearDist !== undefined ? `<div class="warn-nearby">⚠ Dekat titik lain (~${nearDist} m)</div>` : '';
+          const cabangTd = role === 'superadmin' ? `<td>${escapeHtml(r.namaCabang)}</td>` : '';
+          const verifiedMeta = r.verified && r.verifiedBy ? `<div class="verified-meta">Oleh: ${escapeHtml(r.verifiedBy)}</div>` : '';
+
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td class="thumb">
+              <img src="${escapeHtml(toDriveImage(r.fotoUrl))}" referrerpolicy="no-referrer" alt="Foto banner" loading="lazy" tabindex="0" role="button">
+            </td>
+            <td style="white-space:nowrap;">${escapeHtml(dt.date)}</td>
+            <td style="white-space:nowrap;">${escapeHtml(dt.time)}</td>
+            ${cabangTd}
+            <td style="white-space:nowrap; font-weight:700;">${escapeHtml(r.petugas || '-')}</td>
+            <td class="alamat-cell">${escapeHtml(r.alamat || '-')}</td>
+            <td class="coord-cell">
+              ${isFinite(r.latitude) ? `${r.latitude.toFixed(5)}, ${r.longitude.toFixed(5)}` : '-'}
+              <div>
+                <button type="button" class="map-link" data-focus="${escapeHtml(r.id)}">Fokus peta</button>
+                <a class="map-link" href="${escapeHtml(r.linkGmaps || `https://maps.google.com/?q=${r.latitude},${r.longitude}`)}" target="_blank" rel="noopener">Maps ↗</a>
+              </div>
+              ${nearHtml}
+            </td>
+            <td class="catatan-cell">${escapeHtml(r.catatan || '-')}</td>
+            <td>
+              <span class="badge-status badge-${catKey}">
+                <span class="dot" style="width:8px; height:8px; background:${color};"></span>
+                ${escapeHtml(labelText)}
+              </span>
+              ${verifiedMeta}
+            </td>
+            <td>
+              <div class="action-stack">
+                <select class="cat-select">
+                  <option value="standar" ${catKey === 'standar' || !r.verified ? 'selected' : ''}>Standar (${formatRupiah(stdPrice)})</option>
+                  <option value="besar" ${catKey === 'besar' ? 'selected' : ''}>Besar (${formatRupiah(bigPrice)})</option>
+                  <option value="custom" ${catKey === 'custom' ? 'selected' : ''}>Custom (Input)</option>
+                </select>
+                <input type="number" class="custom-fee" min="100" step="100" placeholder="Nominal Rp..." value="${catKey === 'custom' ? r.fee : ''}" style="display:${catKey === 'custom' ? 'block' : 'none'};">
+                <div class="action-btns">
+                  <button type="button" class="btn btn-primary btn-sm verify-btn">${r.verified ? 'Simpan' : 'Verifikasi'}</button>
+                  ${r.verified ? '<button type="button" class="btn-text-danger unverify-btn">Batal</button>' : ''}
+                </div>
+              </div>
+            </td>
+          `;
+
+          const imgEl = tr.querySelector('td.thumb img');
+          imgEl.addEventListener('click', () => openPhotoModal(r.fotoUrl, caption));
+          imgEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') openPhotoModal(r.fotoUrl, caption); });
+
+          tr.querySelector('.map-link[data-focus]').addEventListener('click', () => {
+            const mk = markersById[r.id];
+            if (mk) {
+              document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+              map.setView(mk.getLatLng(), 17);
+              mk.openPopup();
             }
-            toggleVerify(r.id, true, btn, chosenFee, kat, [select, customInput]);
           });
 
-          group.appendChild(select);
-          group.appendChild(customInput);
-          group.appendChild(btn);
-          tdAction.appendChild(group);
-        } else {
-          const btn = document.createElement('button');
-          btn.className = 'btn-text-danger';
-          btn.textContent = 'Batalkan';
-          btn.addEventListener('click', () => toggleVerify(r.id, false, btn, 0, '', []));
-          tdAction.appendChild(btn);
-        }
-        tr.appendChild(tdAction);
+          const selEl = tr.querySelector('.cat-select');
+          const customInput = tr.querySelector('.custom-fee');
+          selEl.addEventListener('change', () => {
+            customInput.style.display = selEl.value === 'custom' ? 'block' : 'none';
+            if (selEl.value === 'custom') customInput.focus();
+          });
 
-        tbody.appendChild(tr);
-      });
-    }
+          const verifyBtn = tr.querySelector('.verify-btn');
+          verifyBtn.addEventListener('click', async () => {
+            const kategoriHarga = selEl.value;
+            const customVal = Number(customInput.value);
+            if (kategoriHarga === 'custom' && (!isFinite(customVal) || customVal <= 0)) {
+              alert('Masukkan nominal harga custom yang valid.');
+              customInput.focus();
+              return;
+            }
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Menyimpan…';
+            try {
+              const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                  action: 'verifyReport',
+                  token,
+                  id: r.id,
+                  verified: true,
+                  kategoriHarga,
+                  fee: kategoriHarga === 'custom' ? Math.round(customVal) : undefined
+                })
+              });
+              const d = await res.json();
+              if (!d.ok) {
+                if (d.unauthorized) return handleUnauthorized();
+                throw new Error(d.error || 'Gagal memverifikasi.');
+              }
+              r.verified = true;
+              r.kategoriHarga = d.kategoriHarga;
+              r.fee = d.fee;
+              r.verifiedBy = d.verifiedBy;
+              r.verifiedAt = d.verifiedAt;
+              renderHero();
+              applyFilters();
+            } catch (err) {
+              alert(err.message);
+              verifyBtn.disabled = false;
+              verifyBtn.textContent = r.verified ? 'Simpan' : 'Verifikasi';
+            }
+          });
 
-    function getFiltered() {
-      const from = document.getElementById('dateFrom').value;
-      const to = document.getElementById('dateTo').value;
-      const priceVal = document.getElementById('priceFilter').value;
+          const unverifyBtn = tr.querySelector('.unverify-btn');
+          if (unverifyBtn) {
+            unverifyBtn.addEventListener('click', async () => {
+              if (!confirm('Batalkan verifikasi laporan ini?')) return;
+              unverifyBtn.disabled = true;
+              try {
+                const res = await fetch(API_URL, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ action: 'verifyReport', token, id: r.id, verified: false })
+                });
+                const d = await res.json();
+                if (!d.ok) {
+                  if (d.unauthorized) return handleUnauthorized();
+                  throw new Error(d.error || 'Gagal membatalkan verifikasi.');
+                }
+                r.verified = false;
+                r.kategoriHarga = '';
+                r.fee = 0;
+                r.verifiedBy = '';
+                r.verifiedAt = '';
+                renderHero();
+                applyFilters();
+              } catch (err) {
+                alert(err.message);
+                unverifyBtn.disabled = false;
+              }
+            });
+          }
 
-      let filtered = getBranchScopedReports();
-      if (from) filtered = filtered.filter(r => new Date(r.timestamp) >= new Date(from));
-      if (to) filtered = filtered.filter(r => new Date(r.timestamp) <= new Date(to + 'T23:59:59'));
-
-      if (priceVal !== 'all') {
-        filtered = filtered.filter(r => getPinCategory(r) === priceVal);
-      }
-      return filtered;
-    }
-
-    function applyFilter() {
-      updatePriceUI();
-      renderHero();
-      const filtered = getFiltered();
-      renderTable(filtered);
-      renderMap(filtered);
-      const total = filtered.reduce((sum, r) => sum + (Number(r.fee) || 0), 0);
-      document.getElementById('filteredFeeAmount').textContent = 'Rp ' + formatRupiah(total);
-    }
-
-    async function toggleVerify(id, verified, btn, fee, kategoriHarga, extraControls) {
-      btn.disabled = true;
-      extraControls.forEach(el => { el.disabled = true; });
-      const orig = btn.textContent;
-      btn.textContent = 'Memproses…';
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'verifyReport', token, id, verified, fee, kategoriHarga })
+          tbody.appendChild(tr);
         });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        const report = allReports.find(r => r.id === id);
-        if (report) {
-          report.verified = data.verified;
-          report.fee = verified ? Number(data.fee) : 0;
-          report.kategoriHarga = verified ? data.kategoriHarga : '';
-        }
-        applyFilter();
-      } catch (err) {
-        btn.disabled = false;
-        extraControls.forEach(el => { el.disabled = false; });
-        btn.textContent = orig;
-        alert('Gagal memperbarui verifikasi: ' + err.message);
       }
-    }
 
-    document.getElementById('branchFilter').addEventListener('change', applyFilter);
-    document.getElementById('dateFrom').addEventListener('change', applyFilter);
-    document.getElementById('dateTo').addEventListener('change', applyFilter);
-    document.getElementById('priceFilter').addEventListener('change', applyFilter);
-    document.getElementById('clearFilterBtn').addEventListener('click', () => {
-      if (role === 'superadmin') document.getElementById('branchFilter').value = 'all';
-      document.getElementById('dateFrom').value = '';
-      document.getElementById('dateTo').value = '';
-      document.getElementById('priceFilter').value = 'all';
-      applyFilter();
-    });
-
-    document.getElementById('exportBtn').addEventListener('click', () => {
-      const rows = getFiltered();
-      let csv = 'No,Cabang,Petugas,Tanggal,Waktu,Latitude,Longitude,Alamat,URL Foto,Terverifikasi,Kategori,Biaya\n';
-      rows.forEach((r, idx) => {
-        const d = new Date(r.timestamp);
-        const cat = getPinCategory(r);
-        const ukuran = !r.verified ? '-' : (cat === 'besar' ? 'Besar' : (cat === 'custom' ? 'Custom' : 'Standar'));
-        const key = (r.latitude && r.longitude) ? coordCacheKey(r.latitude, r.longitude) : '';
-        const alamat = (r.alamat || addrCache[key] || '').replace(/"/g, '""');
-        const brName = ((branchMap[r.kodeCabang] && branchMap[r.kodeCabang].namaCabang) || r.kodeCabang).replace(/"/g, '""');
-        csv += `${idx + 1},"${brName}","${r.username || ''}",${d.toLocaleDateString('id-ID')},${d.toLocaleTimeString('id-ID')},${r.latitude || ''},${r.longitude || ''},"${alamat}",${r.fotoUrl},${r.verified ? 'Ya' : 'Tidak'},${ukuran},${r.fee || 0}\n`;
-      });
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `laporan-banner-${getActiveBranchCode()}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    // =========================================================
-    // MODAL PENGATURAN (HARGA, TAMBAH CABANG, PASSWORD)
-    // =========================================================
-    const settingsOverlay = document.getElementById('settingsOverlay');
-    const settingsErr = document.getElementById('settingsErr');
-    const settingsOk = document.getElementById('settingsOk');
-    const priceSettingsForm = document.getElementById('priceSettingsForm');
-    const addBranchForm = document.getElementById('addBranchForm');
-    const passwordForm = document.getElementById('passwordForm');
-
-    function clearSettingsAlerts() {
-      settingsErr.classList.remove('show');
-      settingsOk.classList.remove('show');
-    }
-    function setErr(m) { settingsOk.classList.remove('show'); settingsErr.textContent = m; settingsErr.classList.add('show'); }
-    function setOk(m) { settingsErr.classList.remove('show'); settingsOk.textContent = m; settingsOk.classList.add('show'); }
-
-    function populatePriceForm() {
-      const code = role === 'superadmin' ? document.getElementById('setBranchSelect').value : myBranchCode;
-      const br = branchMap[code];
-      if (!br) return;
-      document.getElementById('setHargaStandar').value = br.hargaStandar;
-      document.getElementById('setHargaBesar').value = br.hargaBesar;
-      document.getElementById('setTargetBulanan').value = br.targetBulanan;
-    }
-
-    document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      clearSettingsAlerts();
-      if (role === 'superadmin' && getActiveBranchCode() !== 'all') {
-        document.getElementById('setBranchSelect').value = getActiveBranchCode();
-      }
-      populatePriceForm();
-      settingsOverlay.classList.add('open');
-    });
-    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsOverlay.classList.remove('open'));
-    settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
-    document.getElementById('setBranchSelect').addEventListener('change', populatePriceForm);
-
-    document.querySelectorAll('.settings-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        clearSettingsAlerts();
-        document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        const target = tab.dataset.tab;
-        priceSettingsForm.style.display = target === 'price' ? 'block' : 'none';
-        addBranchForm.style.display = target === 'branch' ? 'block' : 'none';
-        passwordForm.style.display = target === 'password' ? 'block' : 'none';
-      });
-    });
-
-    priceSettingsForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearSettingsAlerts();
-      const btn = document.getElementById('savePriceBtn');
-      btn.disabled = true; btn.textContent = 'Menyimpan…';
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'updateBranchSettings',
-            token,
-            kodeCabang: role === 'superadmin' ? document.getElementById('setBranchSelect').value : myBranchCode,
-            hargaStandar: Number(document.getElementById('setHargaStandar').value),
-            hargaBesar: Number(document.getElementById('setHargaBesar').value),
-            targetBulanan: Number(document.getElementById('setTargetBulanan').value)
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        const idx = branches.findIndex(b => b.kodeCabang === data.branch.kodeCabang);
-        if (idx >= 0) branches[idx] = data.branch;
-        rebuildBranchMap();
-        applyFilter();
-        setOk(`Harga & target untuk ${data.branch.namaCabang} berhasil diperbarui.`);
-      } catch (err) {
-        setErr(err.message);
-      } finally {
-        btn.disabled = false; btn.textContent = 'Simpan Pengaturan Harga';
-      }
-    });
-
-    addBranchForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearSettingsAlerts();
-      const btn = document.getElementById('saveNewBranchBtn');
-      btn.disabled = true; btn.textContent = 'Membuat…';
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'addBranch',
-            token,
-            kodeCabang: document.getElementById('newBranchCode').value.trim(),
-            namaCabang: document.getElementById('newBranchName').value.trim(),
-            hargaStandar: Number(document.getElementById('newHargaStandar').value),
-            hargaBesar: Number(document.getElementById('newHargaBesar').value),
-            latDefault: document.getElementById('newLat').value.trim(),
-            lngDefault: document.getElementById('newLng').value.trim(),
-            targetBulanan: Number(document.getElementById('newTarget').value),
-            adminUsername: document.getElementById('newAdminUser').value.trim(),
-            adminPassword: document.getElementById('newAdminPass').value
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        branches.push(data.branch);
-        rebuildBranchMap();
-        applyFilter();
-        addBranchForm.reset();
-        setOk(`${data.branch.namaCabang} berhasil ditambahkan dan siap dipakai.`);
-      } catch (err) {
-        setErr(err.message);
-      } finally {
-        btn.disabled = false; btn.textContent = 'Buat Cabang Baru';
-      }
-    });
-
-    passwordForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearSettingsAlerts();
-      const np = document.getElementById('newPass').value;
-      if (np !== document.getElementById('confirmPass').value) {
-        return setErr('Konfirmasi password baru tidak sama.');
-      }
-      const btn = document.getElementById('savePassBtn');
-      btn.disabled = true; btn.textContent = 'Menyimpan…';
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'changePassword',
-            token,
-            oldPassword: document.getElementById('oldPass').value,
-            newPassword: np
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        passwordForm.reset();
-        setOk('Password berhasil diperbarui.');
-      } catch (err) {
-        setErr(err.message);
-      } finally {
-        btn.disabled = false; btn.textContent = 'Simpan Password Baru';
-      }
-    });
-
-    // =========================================================
-    // LOAD DATA & APPROVAL AKUN
-    // =========================================================
-    async function loadReports() {
-      try {
-        const res = await fetch(`${API_URL}?action=getReports&token=${encodeURIComponent(token)}`);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        branches = data.branches || [];
-        allReports = data.reports || [];
-        rebuildBranchMap();
-        applyFilter();
-      } catch (err) {
-        if (err.message && (err.message.toLowerCase().includes('sesi') || err.message.toLowerCase().includes('login'))) {
-          sessionStorage.clear();
-          window.location.href = 'login.html';
-        }
-      }
-    }
-
-    async function loadPendingUsers() {
-      try {
-        const res = await fetch(`${API_URL}?action=getPendingUsers&token=${encodeURIComponent(token)}`);
-        const data = await res.json();
+      function renderPending() {
         const section = document.getElementById('pendingSection');
-        if (!data.ok || !data.pending.length) {
+        const panel = document.getElementById('pendingPanel');
+        panel.innerHTML = '';
+
+        if (!state.pendingUsers.length) {
           section.style.display = 'none';
           return;
         }
-        const panel = document.getElementById('pendingPanel');
-        panel.innerHTML = '';
-        data.pending.forEach(u => {
+        section.style.display = 'block';
+
+        state.pendingUsers.forEach((u) => {
           const row = document.createElement('div');
           row.className = 'pending-row';
+          const roleLabel = u.role === 'admin' ? 'Admin Cabang' : 'Petugas Pasang';
+          const dt = formatDateParts(u.createdAt);
 
-          const info = document.createElement('span');
-          info.textContent = `${u.username} — ${u.namaCabang}`;
+          row.innerHTML = `
+            <div class="pending-info">
+              <strong>${escapeHtml(u.username)}</strong>
+              <div class="pending-meta">
+                <span class="pill ${u.role === 'admin' ? 'pill-role' : ''}">${escapeHtml(roleLabel)}</span>
+                <span>${escapeHtml(u.namaCabang)}</span>
+                <span>Daftar: ${escapeHtml(dt.date)}</span>
+              </div>
+            </div>
+            <div class="action-btns">
+              <button type="button" class="btn btn-primary btn-sm approve-btn">Setujui</button>
+              <button type="button" class="btn btn-outline btn-sm reject-btn" style="color:var(--danger);">Tolak</button>
+            </div>
+          `;
 
-          const actions = document.createElement('div');
-          actions.className = 'pending-actions';
+          const handleDecision = async (approve) => {
+            const btns = row.querySelectorAll('button');
+            btns.forEach((b) => (b.disabled = true));
+            try {
+              const res = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'approveUser', token, username: u.username, approve })
+              });
+              const d = await res.json();
+              if (!d.ok) {
+                if (d.unauthorized) return handleUnauthorized();
+                throw new Error(d.error || 'Gagal memproses akun.');
+              }
+              state.pendingUsers = state.pendingUsers.filter((x) => x.username !== u.username);
+              renderPending();
+            } catch (err) {
+              alert(err.message);
+              btns.forEach((b) => (b.disabled = false));
+            }
+          };
 
-          const roleSel = document.createElement('select');
-          roleSel.className = 'fee-select';
-          roleSel.innerHTML = '<option value="petugas">Petugas Lapangan</option><option value="admin">Admin Cabang</option>';
+          row.querySelector('.approve-btn').addEventListener('click', () => handleDecision(true));
+          row.querySelector('.reject-btn').addEventListener('click', () => {
+            if (confirm(`Tolak dan hapus pendaftaran "${u.username}"?`)) handleDecision(false);
+          });
 
-          const approveBtn = document.createElement('button');
-          approveBtn.className = 'btn btn-primary';
-          approveBtn.style.padding = '7px 14px';
-          approveBtn.style.fontSize = '13px';
-          approveBtn.textContent = 'Setujui';
-          approveBtn.addEventListener('click', () => handlePendingAction('approveUser', u.username, roleSel.value, approveBtn));
-
-          const rejectBtn = document.createElement('button');
-          rejectBtn.className = 'btn-text-danger';
-          rejectBtn.textContent = 'Tolak';
-          rejectBtn.addEventListener('click', () => handlePendingAction('rejectUser', u.username, '', rejectBtn));
-
-          actions.appendChild(roleSel);
-          actions.appendChild(approveBtn);
-          actions.appendChild(rejectBtn);
-          row.appendChild(info);
-          row.appendChild(actions);
           panel.appendChild(row);
         });
-        section.style.display = 'block';
-      } catch (e) {}
-    }
-
-    async function handlePendingAction(action, username, selectedRole, btn) {
-      btn.disabled = true;
-      const orig = btn.textContent;
-      btn.textContent = 'Memproses…';
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action, token, username, role: selectedRole })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-        loadPendingUsers();
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = orig;
-        alert('Gagal memproses: ' + err.message);
       }
-    }
 
-    initMap();
-    loadReports();
-    loadPendingUsers();
+      // Event filter
+      document.getElementById('branchFilter').addEventListener('change', (e) => {
+        state.filterBranch = e.target.value;
+        loadDashboard();
+      });
+      document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+      document.getElementById('dateFrom').addEventListener('change', applyFilters);
+      document.getElementById('dateTo').addEventListener('change', applyFilters);
+      document.getElementById('priceFilter').addEventListener('change', applyFilters);
+      document.getElementById('clearFilterBtn').addEventListener('click', () => {
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
+        document.getElementById('priceFilter').value = 'all';
+        applyFilters();
+      });
+
+      // Unduh CSV
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const csvEsc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+        const header = ['No', 'ID', 'Tanggal', 'Waktu', 'Cabang', 'Petugas', 'Latitude', 'Longitude', 'Alamat', 'Catatan', 'Status', 'Kategori Harga', 'Biaya', 'Verifikator', 'Link Foto', 'Link Maps'];
+        const lines = [header.map(csvEsc).join(',')];
+
+        state.filteredReports.forEach((r, idx) => {
+          const dt = formatDateParts(r.timestamp);
+          lines.push([
+            idx + 1,
+            r.id,
+            dt.date,
+            dt.time,
+            r.namaCabang,
+            r.petugas,
+            r.latitude,
+            r.longitude,
+            r.alamat,
+            r.catatan,
+            r.verified ? 'Terverifikasi' : 'Belum verifikasi',
+            r.verified ? r.kategoriHarga : '',
+            r.verified ? r.fee : 0,
+            r.verifiedBy,
+            r.fotoUrl,
+            r.linkGmaps
+          ].map(csvEsc).join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `laporan-banner-${state.filterBranch || 'semua'}-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      // Modal Pengaturan
+      const settingsModal = document.getElementById('settingsModal');
+      const tabPrice = document.getElementById('tabPrice');
+      const tabAddBranch = document.getElementById('tabAddBranch');
+      const tabPassword = document.getElementById('tabPassword');
+      const panelPrice = document.getElementById('panelPrice');
+      const panelAddBranch = document.getElementById('panelAddBranch');
+      const panelPassword = document.getElementById('panelPassword');
+
+      function switchSettingsTab(which) {
+        [tabPrice, tabAddBranch, tabPassword].forEach((t) => t.classList.remove('active'));
+        [panelPrice, panelAddBranch, panelPassword].forEach((p) => (p.style.display = 'none'));
+        if (which === 'price') {
+          tabPrice.classList.add('active'); panelPrice.style.display = 'block';
+          fillPriceForm();
+        } else if (which === 'addBranch') {
+          tabAddBranch.classList.add('active'); panelAddBranch.style.display = 'block';
+        } else {
+          tabPassword.classList.add('active'); panelPassword.style.display = 'block';
+        }
+      }
+
+      function fillPriceForm() {
+        const targetCode = role === 'superadmin'
+          ? (document.getElementById('priceBranchSelect').value || (state.branches[0] && state.branches[0].kodeCabang))
+          : state.user?.kodeCabang;
+        const b = getBranch(targetCode) || state.activeBranch;
+        if (!b) return;
+        document.getElementById('setHargaStandar').value = b.hargaStandar;
+        document.getElementById('setHargaBesar').value = b.hargaBesar;
+        document.getElementById('setTargetBulanan').value = b.targetBulanan;
+      }
+
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        ['priceErr', 'priceOk', 'addBranchErr', 'addBranchOk', 'pwErr', 'pwOk'].forEach((id) => showBox(id, '', false));
+        switchSettingsTab('price');
+        settingsModal.classList.add('open');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+      tabPrice.addEventListener('click', () => switchSettingsTab('price'));
+      tabAddBranch.addEventListener('click', () => switchSettingsTab('addBranch'));
+      tabPassword.addEventListener('click', () => switchSettingsTab('password'));
+      document.getElementById('priceBranchSelect').addEventListener('change', fillPriceForm);
+
+      // Simpan Harga & Target
+      document.getElementById('priceForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showBox('priceErr', '', false);
+        showBox('priceOk', '', false);
+        const btn = document.getElementById('savePriceBtn');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan…';
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'updateBranchSettings',
+              token,
+              kodeCabang: role === 'superadmin' ? document.getElementById('priceBranchSelect').value : undefined,
+              hargaStandar: Number(document.getElementById('setHargaStandar').value),
+              hargaBesar: Number(document.getElementById('setHargaBesar').value),
+              targetBulanan: Number(document.getElementById('setTargetBulanan').value)
+            })
+          });
+          const d = await res.json();
+          if (!d.ok) {
+            if (d.unauthorized) return handleUnauthorized();
+            throw new Error(d.error || 'Gagal menyimpan pengaturan.');
+          }
+          const idx = state.branches.findIndex((b) => b.kodeCabang === d.branch.kodeCabang);
+          if (idx >= 0) state.branches[idx] = d.branch;
+          if (state.activeBranch && state.activeBranch.kodeCabang === d.branch.kodeCabang) {
+            state.activeBranch = d.branch;
+          }
+          updateLegend();
+          renderHero();
+          applyFilters();
+          showBox('priceOk', d.message || 'Pengaturan disimpan.', true);
+        } catch (err) {
+          showBox('priceErr', err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Pengaturan';
+        }
+      });
+
+      // Tambah Cabang (khusus Super Admin)
+      document.getElementById('addBranchForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showBox('addBranchErr', '', false);
+        showBox('addBranchOk', '', false);
+        const btn = document.getElementById('addBranchBtn');
+        btn.disabled = true;
+        btn.textContent = 'Menambahkan…';
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'addBranch',
+              token,
+              namaCabang: document.getElementById('newBranchName').value.trim(),
+              kodeCabang: document.getElementById('newBranchCode').value.trim(),
+              hargaStandar: Number(document.getElementById('newHargaStandar').value),
+              hargaBesar: Number(document.getElementById('newHargaBesar').value),
+              targetBulanan: Number(document.getElementById('newTargetBulanan').value),
+              defaultLat: Number(document.getElementById('newDefaultLat').value),
+              defaultLng: Number(document.getElementById('newDefaultLng').value),
+              adminUsername: document.getElementById('newAdminUser').value.trim(),
+              adminPassword: document.getElementById('newAdminPass').value
+            })
+          });
+          const d = await res.json();
+          if (!d.ok) {
+            if (d.unauthorized) return handleUnauthorized();
+            throw new Error(d.error || 'Gagal menambah cabang.');
+          }
+          state.branches.push(d.branch);
+          populateBranchSelectors();
+          document.getElementById('addBranchForm').reset();
+          showBox('addBranchOk', d.message || 'Cabang baru berhasil ditambahkan.', true);
+        } catch (err) {
+          showBox('addBranchErr', err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Tambah Cabang';
+        }
+      });
+
+      // Ganti Password
+      document.getElementById('pwForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showBox('pwErr', '', false);
+        showBox('pwOk', '', false);
+        const newPw = document.getElementById('newPw').value;
+        const confirmPw = document.getElementById('newPwConfirm').value;
+        if (newPw !== confirmPw) {
+          showBox('pwErr', 'Konfirmasi password baru tidak sama.', true);
+          return;
+        }
+        const btn = document.getElementById('savePwBtn');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan…';
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'changePassword',
+              token,
+              oldPassword: document.getElementById('oldPw').value,
+              newPassword: newPw
+            })
+          });
+          const d = await res.json();
+          if (!d.ok) {
+            if (d.unauthorized) return handleUnauthorized();
+            throw new Error(d.error || 'Gagal mengubah password.');
+          }
+          document.getElementById('pwForm').reset();
+          showBox('pwOk', d.message || 'Password berhasil diperbarui.', true);
+        } catch (err) {
+          showBox('pwErr', err.message, true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan Password Baru';
+        }
+      });
+
+      // Muat awal
+      loadDashboard();
+    })();
   </script>
 </body>
 </html>
