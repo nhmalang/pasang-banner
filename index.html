@@ -22,7 +22,6 @@
     <img src="logo_aqiqah.png" alt="Aqiqah Nurul Hayat" class="logo">
     <h3 id="branchTitle">Upload Laporan</h3>
     <div class="right">
-      <a href="dashboard.html" class="btn btn-outline" id="dashLink" style="display:none; padding:7px 14px; font-size:13px;">Dashboard</a>
       <span class="branch-pill" id="usernamePill"></span>
       <button class="btn btn-outline" id="logoutBtn" style="padding:7px 14px; font-size:13px;">Keluar</button>
     </div>
@@ -37,11 +36,6 @@
       <div class="alert alert-success" id="successBox"></div>
 
       <form id="reportForm">
-        <div class="field" id="branchPickerWrap" style="display:none;">
-          <label for="branchSelect">Cabang (khusus Super Admin)</label>
-          <select id="branchSelect"></select>
-        </div>
-
         <div class="field">
           <label for="photoInput">Foto Banner</label>
           <input type="file" id="photoInput" accept="image/*" capture="environment" required>
@@ -75,148 +69,159 @@
 
   <script src="config.js"></script>
   <script>
-    const token = sessionStorage.getItem('token');
-    if (!token) window.location.href = 'login.html';
+    (function () {
+      const token = sessionStorage.getItem('token');
+      const role = sessionStorage.getItem('role') || '';
 
-    const role = sessionStorage.getItem('role') || 'petugas';
-    const namaCabang = sessionStorage.getItem('namaCabang') || '';
-    document.getElementById('branchTitle').textContent = namaCabang || 'Upload Laporan';
-    document.getElementById('usernamePill').textContent = sessionStorage.getItem('username') || '';
-    if (role === 'admin' || role === 'superadmin') {
-      document.getElementById('dashLink').style.display = 'inline-flex';
-    }
-
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'logout', token })
-        });
-      } catch (e) {}
-      sessionStorage.clear();
-      window.location.href = 'login.html';
-    });
-
-    const errorBox = document.getElementById('errorBox');
-    const successBox = document.getElementById('successBox');
-    function showError(msg) { successBox.classList.remove('show'); errorBox.textContent = msg; errorBox.classList.add('show'); }
-    function showSuccess(msg) { errorBox.classList.remove('show'); successBox.textContent = msg; successBox.classList.add('show'); }
-
-    if (role === 'superadmin') {
-      document.getElementById('branchPickerWrap').style.display = 'block';
-      fetch(`${API_URL}?action=getBranches`).then(r => r.json()).then(d => {
-        if (!d.ok) return;
-        const sel = document.getElementById('branchSelect');
-        sel.innerHTML = '';
-        d.branches.forEach(b => {
-          const opt = document.createElement('option');
-          opt.value = b.kodeCabang;
-          opt.textContent = b.namaCabang;
-          sel.appendChild(opt);
-        });
-      });
-    }
-
-    let compressedBase64 = '';
-    document.getElementById('photoInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 1280;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
-          const preview = document.getElementById('photoPreview');
-          preview.src = compressedBase64;
-          preview.style.display = 'block';
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById('gpsBtn').addEventListener('click', () => {
-      const status = document.getElementById('gpsStatus');
-      if (!navigator.geolocation) {
-        status.textContent = 'Browser tidak mendukung GPS.';
+      if (!token) {
+        window.location.replace('login-petugas.html');
         return;
       }
-      status.textContent = 'Mencari koordinat…';
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const lat = pos.coords.latitude.toFixed(6);
-          const lng = pos.coords.longitude.toFixed(6);
-          document.getElementById('latInput').value = lat;
-          document.getElementById('lngInput').value = lng;
-          status.textContent = `${lat}, ${lng} (±${Math.round(pos.coords.accuracy)} m)`;
-          try {
-            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`);
-            const data = await res.json();
-            if (data && data.display_name && !document.getElementById('alamatInput').value) {
-              document.getElementById('alamatInput').value = data.display_name
-                .replace(/,\s*Jawa,\s*Indonesia$/i, '')
-                .replace(/,\s*Indonesia$/i, '');
-            }
-          } catch (e) {}
-        },
-        (err) => { status.textContent = 'Gagal membaca GPS: ' + err.message; },
-        { enableHighAccuracy: true, timeout: 15000 }
-      );
-    });
-
-    document.getElementById('reportForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      errorBox.classList.remove('show');
-      successBox.classList.remove('show');
-
-      const lat = document.getElementById('latInput').value;
-      const lng = document.getElementById('lngInput').value;
-      if (!compressedBase64) return showError('Pilih atau ambil foto banner terlebih dahulu.');
-      if (!lat || !lng) return showError('Klik "Ambil Lokasi GPS" terlebih dahulu.');
-
-      const btn = document.getElementById('submitBtn');
-      btn.disabled = true;
-      btn.textContent = 'Mengunggah…';
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'submitReport',
-            token,
-            kodeCabang: role === 'superadmin' ? document.getElementById('branchSelect').value : undefined,
-            latitude: lat,
-            longitude: lng,
-            alamat: document.getElementById('alamatInput').value.trim(),
-            catatan: document.getElementById('catatanInput').value.trim(),
-            fotoBase64: compressedBase64,
-            mimeType: 'image/jpeg'
-          })
-        });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error);
-
-        document.getElementById('reportForm').reset();
-        document.getElementById('photoPreview').style.display = 'none';
-        document.getElementById('gpsStatus').textContent = 'Belum ada koordinat.';
-        document.getElementById('latInput').value = '';
-        document.getElementById('lngInput').value = '';
-        compressedBase64 = '';
-        showSuccess('Laporan berhasil dikirim!');
-      } catch (err) {
-        showError(err.message || 'Gagal mengirim laporan.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Kirim Laporan';
+      if (role !== 'petugas') {
+        window.location.replace('dashboard.html');
+        return;
       }
-    });
+
+      const namaCabang = sessionStorage.getItem('namaCabang') || '';
+      const username = sessionStorage.getItem('username') || '';
+      document.getElementById('branchTitle').textContent = namaCabang || 'Upload Laporan';
+      document.getElementById('usernamePill').textContent = username;
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'logout', token })
+          });
+        } catch (e) {}
+        sessionStorage.clear();
+        window.location.replace('login-petugas.html');
+      });
+
+      const errorBox = document.getElementById('errorBox');
+      const successBox = document.getElementById('successBox');
+      function showError(msg) {
+        successBox.classList.remove('show');
+        errorBox.textContent = msg;
+        errorBox.classList.add('show');
+      }
+      function showSuccess(msg) {
+        errorBox.classList.remove('show');
+        successBox.textContent = msg;
+        successBox.classList.add('show');
+      }
+
+      let compressedBase64 = '';
+      document.getElementById('photoInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const preview = document.getElementById('photoPreview');
+        if (!file) {
+          compressedBase64 = '';
+          preview.style.display = 'none';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 1280;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            compressedBase64 = canvas.toDataURL('image/jpeg', 0.78);
+            preview.src = compressedBase64;
+            preview.style.display = 'block';
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('gpsBtn').addEventListener('click', () => {
+        const status = document.getElementById('gpsStatus');
+        if (!navigator.geolocation) {
+          status.textContent = 'Browser tidak mendukung GPS.';
+          return;
+        }
+        status.textContent = 'Mencari koordinat…';
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lng = pos.coords.longitude.toFixed(6);
+            document.getElementById('latInput').value = lat;
+            document.getElementById('lngInput').value = lng;
+            status.textContent = `${lat}, ${lng} (±${Math.round(pos.coords.accuracy)} m)`;
+            try {
+              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&accept-language=id`);
+              const data = await res.json();
+              if (data && data.display_name && !document.getElementById('alamatInput').value) {
+                document.getElementById('alamatInput').value = data.display_name
+                  .replace(/,\s*Jawa,\s*Indonesia$/i, '')
+                  .replace(/,\s*Indonesia$/i, '');
+              }
+            } catch (e) {}
+          },
+          (err) => { status.textContent = 'Gagal membaca GPS: ' + err.message; },
+          { enableHighAccuracy: true, timeout: 15000 }
+        );
+      });
+
+      document.getElementById('reportForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorBox.classList.remove('show');
+        successBox.classList.remove('show');
+
+        const lat = document.getElementById('latInput').value;
+        const lng = document.getElementById('lngInput').value;
+        if (!compressedBase64) return showError('Pilih atau ambil foto banner terlebih dahulu.');
+        if (!lat || !lng) return showError('Klik "Ambil Lokasi GPS" terlebih dahulu.');
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.textContent = 'Mengunggah…';
+        try {
+          const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'submitReport',
+              token,
+              latitude: lat,
+              longitude: lng,
+              alamat: document.getElementById('alamatInput').value.trim(),
+              catatan: document.getElementById('catatanInput').value.trim(),
+              fotoBase64: compressedBase64,
+              mimeType: 'image/jpeg'
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            if (data.unauthorized) {
+              sessionStorage.clear();
+              window.location.replace('login-petugas.html');
+              return;
+            }
+            throw new Error(data.error || 'Gagal mengirim laporan.');
+          }
+
+          document.getElementById('reportForm').reset();
+          document.getElementById('photoPreview').style.display = 'none';
+          document.getElementById('gpsStatus').textContent = 'Belum ada koordinat.';
+          document.getElementById('latInput').value = '';
+          document.getElementById('lngInput').value = '';
+          compressedBase64 = '';
+          showSuccess('Laporan berhasil dikirim!');
+        } catch (err) {
+          showError(err.message || 'Gagal mengirim laporan.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Kirim Laporan';
+        }
+      });
+    })();
   </script>
 </body>
 </html>
